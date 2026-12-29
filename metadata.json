@@ -1,0 +1,6 @@
+{
+  "name": "ClimaFlow",
+  "description": "Sistema de gestión FSM HVAC con agente virtual de atención y citas, despacho de cuadrillas, costeo por trabajo, facturación y flujo de caja.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

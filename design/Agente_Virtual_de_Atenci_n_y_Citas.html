@@ -1,0 +1,649 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agente Virtual de Atención y Citas — ClimaFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="b471f1f9b5dcad86===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'status-pending-bg': '#EEF1F5',
+        'status-pending-fg': '#434655',
+        'status-progress-bg': '#DCE1FF',
+        'status-progress-fg': '#002682',
+        'status-done-bg': '#C5FFC8',
+        'status-done-fg': '#005320',
+        'status-revisit-bg': '#FFDBCF',
+        'status-revisit-fg': '#832700',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#CAD3FF',
+        'light-secondary': '#006E2D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#7CF994',
+        'light-on-secondary-container': '#007230',
+        'light-tertiary': '#7F2500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A73400',
+        'light-on-tertiary-container': '#FFC9B7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAFE',
+        'light-on-background': '#181C1F',
+        'light-surface': '#F7FAFE',
+        'light-surface-dim': '#D7DADE',
+        'light-surface-bright': '#F7FAFE',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F8',
+        'light-surface-container': '#EBEEF2',
+        'light-surface-container-high': '#E5E8EC',
+        'light-surface-container-highest': '#E0E3E7',
+        'light-on-surface': '#181C1F',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#747686',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#2D3134',
+        'light-inverse-on-surface': '#EEF1F5',
+        'light-inverse-primary': '#B7C4FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#CAD3FF',
+        'dark-secondary': '#62DF7D',
+        'dark-on-secondary': '#003914',
+        'dark-secondary-container': '#1CA64D',
+        'dark-on-secondary-container': '#00250B',
+        'dark-tertiary': '#FFB59C',
+        'dark-on-tertiary': '#5C1900',
+        'dark-tertiary-container': '#A73400',
+        'dark-on-tertiary-container': '#FFC9B7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101417',
+        'dark-on-background': '#E0E3E7',
+        'dark-surface': '#101417',
+        'dark-surface-dim': '#101417',
+        'dark-surface-bright': '#363A3D',
+        'dark-surface-container-lowest': '#0B0F12',
+        'dark-surface-container-low': '#181C1F',
+        'dark-surface-container': '#1C2023',
+        'dark-surface-container-high': '#262A2E',
+        'dark-surface-container-highest': '#313538',
+        'dark-on-surface': '#E0E3E7',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E0E3E7',
+        'dark-inverse-on-surface': '#2D3134',
+        'dark-inverse-primary': '#2151DA',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Rubik"', 'sans-serif'],
+        'label': ['"Rubik"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Sidebar compacta de módulos -->
+    <aside class="w-full lg:w-60 lg:min-h-screen shrink-0 bg-light-surface-container-low border-b lg:border-b-0 lg:border-r border-light-outline-variant flex flex-col justify-between p-gutter-lg gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Marca -->
+        <div class="flex items-center gap-gutter-sm px-gutter-sm">
+          <div class="w-8 h-8 rounded-sm bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">ac_unit</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">ClimaFlow</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">FSM · HVAC</span>
+          </div>
+        </div>
+
+        <!-- Navegación principal -->
+        <nav aria-label="Módulos de la aplicación" class="flex flex-col gap-gutter-xs">
+          <a href="#crm" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">inbox</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Solicitudes CRM</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-6 px-gutter-sm py-0.5 rounded-full bg-light-primary text-light-on-primary">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">4</span>
+            </span>
+          </a>
+
+          <a href="#agente" aria-current="page" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">smart_toy</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Agente de Citas</span>
+            </span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Agente activo" class="inline-block w-2 h-2 rounded-full bg-light-secondary-container"></span>
+          </a>
+
+          <a href="#agenda" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">calendar_month</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Agenda y Despacho</span>
+          </a>
+
+          <a href="#costeo" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">calculate</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Costeo por Trabajo</span>
+          </a>
+
+          <a href="#facturas" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Facturas y Gastos</span>
+          </a>
+
+          <a href="#finanzas" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">monitoring</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Flujo de Caja</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Resumen de cuadrillas -->
+      <div class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Cuadrillas activas</span>
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Técnicos activos en campo" class="inline-block w-2.5 h-2.5 rounded-full bg-light-secondary"></span>
+        </div>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tabular-nums">4 técnicos en ruta</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">8 órdenes programadas hoy</span>
+      </div>
+    </aside>
+
+    <!-- Zona central: Conversaciones del Agente Virtual HVAC -->
+    <main class="flex-1 min-w-0 flex flex-col p-page-margin gap-gutter-lg">
+
+      <!-- Cabecera -->
+      <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">
+            Agente de Atención y Citas
+          </h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+            Respuestas automáticas sobre equipos de aire acondicionado y reserva directa en el calendario de despacho.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-full bg-status-done-bg text-status-done-fg">
+            <span class="w-1.5 h-1.5 rounded-full bg-status-done-fg" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Agente activo · 24/7</span>
+          </span>
+        </div>
+      </header>
+
+      <!-- Selector de clientes atendidos por el agente -->
+      <section aria-label="Conversaciones activas" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+        <div role="button" tabindex="0" onclick="selectChat(&#39;chat-1&#39;, this)" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="chat-card h-full rounded bg-light-surface-container-lowest border-2 border-light-primary p-gutter-md flex flex-col justify-between gap-gutter-xs cursor-pointer">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Hotel Pacífico</span>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-status-done-bg text-status-done-fg font-label text-label-sm">WhatsApp</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Consulta: Error E4 en Split 24,000 BTU</p>
+        </div>
+
+        <div role="button" tabindex="0" onclick="selectChat(&#39;chat-2&#39;, this)" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="chat-card h-full rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-xs hover:border-light-primary transition-colors duration-state-change cursor-pointer">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Rest. Costa Azul</span>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-status-done-bg text-status-done-fg font-label text-label-sm">WhatsApp</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Consulta: Frecuencia de mantenimiento</p>
+        </div>
+
+        <div role="button" tabindex="0" onclick="selectChat(&#39;chat-3&#39;, this)" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="chat-card h-full rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-xs hover:border-light-primary transition-colors duration-state-change cursor-pointer">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Dra. Valeria Torres</span>
+            <span class="shrink-0 px-gutter-sm py-0.5 rounded-full bg-status-progress-bg text-status-progress-fg font-label text-label-sm">Web</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-balance">Cálculo BTU · Consultorio 28 m²</p>
+        </div>
+      </section>
+
+      <!-- Hilo de conversación en vivo con el Agente IA -->
+      <section aria-label="Hilo de conversación con el agente" class="flex-1 rounded bg-light-surface-container-lowest border border-light-outline-variant flex flex-col justify-between overflow-hidden">
+
+        <!-- Cabecera del chat activo -->
+        <div class="px-gutter-lg py-gutter-md bg-light-surface-container-low border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">chat</span>
+            <div class="flex flex-col">
+              <span id="chat-client-name" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Hotel Pacífico</span>
+              <span id="chat-client-meta" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">+51 991 450 220 · Split Inverter 24,000 BTU</span>
+            </div>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary flex items-center gap-1">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">verified</span>
+            Base de conocimiento HVAC conectada
+          </span>
+        </div>
+
+        <!-- Mensajes -->
+        <div id="chat-messages" class="p-gutter-lg flex flex-col gap-gutter-md overflow-y-auto min-h-[340px]">
+          <div class="self-start max-w-prose rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Cliente · 09:12</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+              Hola, nuestro aire acondicionado Split Inverter de 24,000 BTU de la recepción dejó de enfriar y muestra el código E4 en la pantalla. ¿Qué significa y cuándo pueden revisarlo?
+            </p>
+          </div>
+
+          <div class="self-end max-w-prose rounded bg-status-progress-bg border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-status-progress-fg flex items-center gap-1">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">smart_toy</span>
+                Agente ClimaFlow · 09:12
+              </span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+              ¡Hola! El código E4 indica una protección por alta temperatura de descarga o falla en el sensor de la unidad exterior (frecuente por condensador sucio o baja presión de gas R-410A). Recomendamos apagar el equipo del breaker para proteger el compresor.
+            </p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+              Tenemos disponibilidad hoy con Henry Marchan (10:00 – 12:00) o Jonnathan Marchan (14:00 – 16:00). ¿Cuál horario prefieres confirmar en el calendario?
+            </p>
+          </div>
+        </div>
+
+        <!-- Preguntas rápidas de prueba + Caja de texto -->
+        <div class="p-gutter-md bg-light-surface-container-low border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex flex-wrap items-center gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant mr-1">Simular pregunta:</span>
+            <button type="button" onclick="askAgent(&#39;Mi aire gotea agua por dentro&#39;)" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Gotea agua</span>
+            </button>
+            <button type="button" onclick="askAgent(&#39;¿Cada cuánto se hace mantenimiento?&#39;)" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Frecuencia mantenimiento</span>
+            </button>
+            <button type="button" onclick="askAgent(&#39;¿Qué capacidad BTU necesito para una sala?&#39;)" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Cálculo BTU</span>
+            </button>
+          </div>
+
+          <form onsubmit="handleCustomQuestion(event)" class="flex items-center gap-gutter-sm">
+            <input id="chat-input" type="text" placeholder="buenas noche soy jose  del hotel mar azul el aire dejo de funcionar" class="flex-1 rounded-full border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface px-gutter-lg py-gutter-sm focus:border-light-primary focus:ring-light-primary">
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Enviar</span>
+            </button>
+          </form>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Panel Derecho: Agendamiento directo en Calendario de Despacho -->
+    <aside aria-label="Agenda de citas en calendario" class="w-full lg:w-96 lg:min-h-screen shrink-0 bg-light-surface-container-lowest border-t lg:border-t-0 lg:border-l border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+
+      <div class="flex items-start justify-between gap-gutter-sm pb-gutter-md border-b border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">CALENDARIO EN VIVO</span>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Agendar cita desde el chat</h2>
+          <span id="book-client-label" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Cliente: Hotel Pacífico · 24,000 BTU</span>
+        </div>
+        <span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">event_available</span>
+      </div>
+
+      <!-- Selector de fecha en calendario -->
+      <div class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Día del calendario</span>
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+          <div role="tablist" aria-label="Día disponible" class="grid grid-cols-2 p-gutter-xs rounded-full bg-light-surface-container border border-light-outline-variant gap-gutter-xs">
+            <button type="button" role="tab" aria-selected="true" onclick="selectDay(&#39;hoy&#39;, this)" class="day-tab px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant transition-colors duration-state-change">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">Hoy · Lun 27 Dic</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" onclick="selectDay(&#39;manana&#39;, this)" class="day-tab px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">Mañana · Mar 28</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Horarios disponibles por técnico -->
+      <div class="flex flex-col gap-gutter-sm">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Horarios disponibles en cuadrilla</span>
+
+        <div id="slot-list" class="flex flex-col gap-gutter-sm">
+          <div role="button" tabindex="0" onclick="selectSlot(&#39;10:00 – 12:00&#39;, &#39;Henry Marchan&#39;, this)" class="slot-card rounded bg-light-surface-container-low border-2 border-light-primary p-gutter-md flex items-center justify-between gap-gutter-sm cursor-pointer">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary tabular-nums">10:00 – 12:00</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Henry Marchan</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Cuadrilla Sur · Disponible</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">schedule</span>
+          </div>
+
+          <div role="button" tabindex="0" onclick="selectSlot(&#39;14:00 – 16:00&#39;, &#39;Jonnathan Marchan&#39;, this)" class="slot-card rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-sm hover:border-light-primary transition-colors duration-state-change cursor-pointer">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">14:00 – 16:00</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Jonnathan Marchan</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Cuadrilla Norte · Disponible</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">schedule</span>
+          </div>
+
+          <div role="button" tabindex="0" onclick="selectSlot(&#39;14:00 – 16:00&#39;, &#39;Andrea Vega&#39;, this)" class="slot-card rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-sm hover:border-light-primary transition-colors duration-state-change cursor-pointer">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">14:00 – 16:00</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Andrea Vega</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Especialista VRF · Disponible</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">schedule</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumen de servicio a agendar -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Tipo de servicio detectado</span>
+        <span id="book-service-label" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Diagnóstico Error E4 + Mantenimiento</span>
+        <span id="book-slot-summary" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Hoy · 10:00 – 12:00 · Henry Marchan</span>
+      </article>
+
+      <!-- Acción de reserva -->
+      <div class="mt-auto pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="confirmBooking()" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">event_available</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Confirmar y agendar en calendario</span>
+        </button>
+
+        <div id="booking-feedback" hidden class="rounded bg-status-done-bg border border-light-outline-variant p-gutter-md flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-md text-status-done-fg" aria-hidden="true">check_circle</span>
+          <p id="booking-feedback-text" data-design-text-token="body-sm" class="font-body text-body-sm text-status-done-fg text-pretty">
+            Cita OS-2488 agendada en Agenda de Despacho y confirmada al cliente por WhatsApp.
+          </p>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <script>
+    const CHATS = {
+      'chat-1': {
+        client: 'Hotel Pacífico',
+        meta: '+51 991 450 220 · Split Inverter 24,000 BTU',
+        bookClient: 'Cliente: Hotel Pacífico · 24,000 BTU',
+        service: 'Diagnóstico Error E4 + Mantenimiento',
+        messages: [
+          {
+            from: 'client',
+            time: '09:12',
+            paragraphs: [
+              'Hola, nuestro aire acondicionado Split Inverter de 24,000 BTU de la recepción dejó de enfriar y muestra el código E4 en la pantalla. ¿Qué significa y cuándo pueden revisarlo?'
+            ]
+          },
+          {
+            from: 'agent',
+            time: '09:12',
+            paragraphs: [
+              '¡Hola! El código E4 indica una protección por alta temperatura de descarga o falla en el sensor de la unidad exterior (frecuente por condensador sucio o baja presión de gas R-410A). Recomendamos apagar el equipo del breaker para proteger el compresor.',
+              'Tenemos disponibilidad hoy con Henry Marchan (10:00 – 12:00) o Jonnathan Marchan (14:00 – 16:00). ¿Cuál horario prefieres confirmar en el calendario?'
+            ]
+          }
+        ]
+      },
+      'chat-2': {
+        client: 'Restaurante Costa Azul',
+        meta: '+51 984 210 345 · Cassette 36,000 BTU',
+        bookClient: 'Cliente: Restaurante Costa Azul · 36,000 BTU',
+        service: 'Mantenimiento preventivo Cassette',
+        messages: [
+          {
+            from: 'client',
+            time: '08:50',
+            paragraphs: [
+              'Buenos días, tenemos un equipo Cassette de 36,000 BTU en el salón principal. ¿Cada cuánto tiempo recomiendan hacer mantenimiento preventivo y cuánto cuesta?'
+            ]
+          },
+          {
+            from: 'agent',
+            time: '08:50',
+            paragraphs: [
+              '¡Buenos días! En restaurantes con alta carga térmica y grasa ambiental, recomendamos mantenimiento preventivo cada 3 a 4 meses (y limpieza de filtros mensual).',
+              'El servicio completo para Cassette 36,000 BTU incluye lavado de serpentín, limpieza de bomba de drenaje y medición de presiones por $ 145.00. Podemos agendarlo hoy mismo en el calendario.'
+            ]
+          }
+        ]
+      },
+      'chat-3': {
+        client: 'Dra. Valeria Torres',
+        meta: '+51 977 310 882 · Consultorio 28 m²',
+        bookClient: 'Cliente: Dra. Valeria Torres · Nuevo equipo',
+        service: 'Visita técnica de instalación Inverter',
+        messages: [
+          {
+            from: 'client',
+            time: '08:30',
+            paragraphs: [
+              'Hola, necesito instalar un aire acondicionado en un consultorio médico de 28 m². ¿De cuántos BTU debería ser y tienen cita para inspección técnica?'
+            ]
+          },
+          {
+            from: 'agent',
+            time: '08:30',
+            paragraphs: [
+              'Para un consultorio de 28 m² con equipos médicos y 2 a 3 personas, lo ideal es un Split Inverter de 18,000 BTU para mantener temperatura estable y bajo nivel de ruido.',
+              'Podemos enviar un técnico sin costo adicional en inspección para definir ubicación de drenaje y punto eléctrico. ¿Te reservo hoy a las 14:00?'
+            ]
+          }
+        ]
+      }
+    };
+
+    const KNOWLEDGE_BASE = [
+      {
+        match: ['agua', 'gotea', 'fuga'],
+        reply: 'Cuando un equipo gotea agua por la unidad interior suele deberse a obstrucción en la manguera de drenaje o suciedad en la bandeja de condensado. Un mantenimiento con lavado a presión y destape de drenaje lo resuelve en 60 minutos. ¿Agendamos una visita hoy?'
+      },
+      {
+        match: ['mantenimiento', 'cada cuánto', 'frecuencia'],
+        reply: 'Para hogares y oficinas recomendamos mantenimiento preventivo cada 6 meses. En restaurantes o locales comerciales de alto uso, cada 3 a 4 meses para evitar sobrecargas en el compresor y mantener el ahorro energético.'
+      },
+      {
+        match: ['btu', 'capacidad', 'sala', 'tamaño'],
+        reply: 'Como referencia rápida: hasta 16 m² usa 12,000 BTU; entre 17 y 28 m² usa 18,000 BTU; y de 29 a 40 m² requiere 24,000 BTU (ajustando si hay ventanales al sol o cocina).'
+      }
+    ];
+
+    let selectedDay = 'Hoy';
+    let selectedTime = '10:00 – 12:00';
+    let selectedTech = 'Henry Marchan';
+
+    function renderMessages(messages) {
+      const box = document.getElementById('chat-messages');
+      box.innerHTML = messages.map(m => {
+        if (m.from === 'client') {
+          return `
+            <div class="self-start max-w-prose rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Cliente · ${m.time}</span>
+              ${m.paragraphs.map(p => `<p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">${p}</p>`).join('')}
+            </div>
+          `;
+        }
+        return `
+          <div class="self-end max-w-prose rounded bg-status-progress-bg border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-status-progress-fg flex items-center gap-1">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">smart_toy</span>
+              Agente ClimaFlow · ${m.time}
+            </span>
+            ${m.paragraphs.map(p => `<p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">${p}</p>`).join('')}
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function selectChat(chatId, cardEl) {
+      document.querySelectorAll('.chat-card').forEach(el => {
+        el.classList.remove('border-2', 'border-light-primary');
+        el.classList.add('border', 'border-light-outline-variant');
+      });
+      if (cardEl) {
+        cardEl.classList.remove('border', 'border-light-outline-variant');
+        cardEl.classList.add('border-2', 'border-light-primary');
+      }
+      const chat = CHATS[chatId];
+      if (!chat) return;
+      document.getElementById('chat-client-name').textContent = chat.client;
+      document.getElementById('chat-client-meta').textContent = chat.meta;
+      document.getElementById('book-client-label').textContent = chat.bookClient;
+      document.getElementById('book-service-label').textContent = chat.service;
+      document.getElementById('booking-feedback').hidden = true;
+      renderMessages(chat.messages);
+    }
+
+    function askAgent(questionText) {
+      const box = document.getElementById('chat-messages');
+      const lower = questionText.toLowerCase();
+      const found = KNOWLEDGE_BASE.find(item => item.match.some(k => lower.includes(k)));
+      const replyText = found
+        ? found.reply
+        : 'Gracias por tu consulta. Podemos enviar a uno de nuestros técnicos certificados para revisar tu equipo en sitio y darte un diagnóstico exacto. ¿Deseas confirmar alguno de los horarios disponibles en el calendario?';
+
+      box.insertAdjacentHTML('beforeend', `
+        <div class="self-start max-w-prose rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Cliente · Ahora</span>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">${questionText}</p>
+        </div>
+        <div class="self-end max-w-prose rounded bg-status-progress-bg border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-status-progress-fg flex items-center gap-1">
+            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">smart_toy</span>
+            Agente ClimaFlow · Ahora
+          </span>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">${replyText}</p>
+        </div>
+      `);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function handleCustomQuestion(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      askAgent(text);
+    }
+
+    function selectDay(dayKey, btn) {
+      selectedDay = dayKey === 'hoy' ? 'Hoy' : 'Mañana';
+      document.querySelectorAll('.day-tab').forEach(el => {
+        el.setAttribute('aria-selected', 'false');
+        el.className = 'day-tab px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change';
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.className = 'day-tab px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant transition-colors duration-state-change';
+      updateSlotSummary();
+    }
+
+    function selectSlot(time, tech, cardEl) {
+      selectedTime = time;
+      selectedTech = tech;
+      document.querySelectorAll('.slot-card').forEach(el => {
+        el.classList.remove('border-2', 'border-light-primary');
+        el.classList.add('border', 'border-light-outline-variant');
+      });
+      if (cardEl) {
+        cardEl.classList.remove('border', 'border-light-outline-variant');
+        cardEl.classList.add('border-2', 'border-light-primary');
+      }
+      updateSlotSummary();
+    }
+
+    function updateSlotSummary() {
+      document.getElementById('book-slot-summary').textContent = `${selectedDay} · ${selectedTime} · ${selectedTech}`;
+    }
+
+    function confirmBooking() {
+      const fb = document.getElementById('booking-feedback');
+      const fbText = document.getElementById('booking-feedback-text');
+      fbText.textContent = `Cita OS-2488 agendada (${selectedDay} ${selectedTime} con ${selectedTech}) y confirmada por WhatsApp.`;
+      fb.hidden = false;
+    }
+  </script>
+
+
+<iframe data-snapdom-internal aria-hidden="true" style="position: absolute; left: -9999px; top: 0px; width: 0px; height: 0px; border: 0px; visibility: hidden; pointer-events: none;"></iframe></body></html>
