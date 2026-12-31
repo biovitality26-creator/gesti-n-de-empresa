@@ -39,6 +39,20 @@ function createWelcomeMessage(): ChatMessage {
   };
 }
 
+const PUBLIC_BOOKING_STORAGE_KEY = 'climaflow_public_booked_order_v1';
+
+function loadSavedPublicBooking(): ServiceOrder | null {
+  try {
+    const raw = window.localStorage.getItem(PUBLIC_BOOKING_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as ServiceOrder;
+    if (!parsed || !parsed.id) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 export function PublicAgentView({
   slots,
   knowledgeBase,
@@ -49,7 +63,7 @@ export function PublicAgentView({
   const [inputText, setInputText] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [bookedOrder, setBookedOrder] = useState<ServiceOrder | null>(null);
+  const [bookedOrder, setBookedOrder] = useState<ServiceOrder | null>(() => loadSavedPublicBooking());
   const [nowClock, setNowClock] = useState<string>(() => formatLocalTime(new Date()));
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -104,6 +118,16 @@ export function PublicAgentView({
           })),
           knowledgeBase,
           clientClock: getClientClockPayload(new Date()),
+          existingBooking: bookedOrder
+            ? {
+                id: bookedOrder.id,
+                dateLabel: bookedOrder.dateLabel,
+                time: bookedOrder.time,
+                tech: bookedOrder.tech,
+                crew: bookedOrder.crew,
+                service: bookedOrder.service,
+              }
+            : null,
         }),
       });
 
@@ -144,6 +168,10 @@ export function PublicAgentView({
         },
       ]);
 
+      if (bookedOrder) {
+        return;
+      }
+
       if (data.bookSlotId && data.bookingClientName && data.bookingPhone && data.bookingAddress) {
         const slot = slots.find((s) => s.id === data.bookSlotId && s.available);
         if (slot) {
@@ -156,6 +184,11 @@ export function PublicAgentView({
             address: data.bookingAddress,
           });
           setBookedOrder(order);
+          try {
+            window.localStorage.setItem(PUBLIC_BOOKING_STORAGE_KEY, JSON.stringify(order));
+          } catch {
+            // ignore
+          }
         }
       } else if (
         (data.customBookDay === 'hoy' || data.customBookDay === 'manana') &&
@@ -173,6 +206,11 @@ export function PublicAgentView({
           address: data.bookingAddress,
         });
         setBookedOrder(order);
+        try {
+          window.localStorage.setItem(PUBLIC_BOOKING_STORAGE_KEY, JSON.stringify(order));
+        } catch {
+          // ignore
+        }
       }
     } catch (err) {
       const msg =
@@ -191,9 +229,9 @@ export function PublicAgentView({
   }
 
   function handleNewConversation() {
+    if (bookedOrder) return;
     setMessages([createWelcomeMessage()]);
     setDetectedService('Consulta general HVAC');
-    setBookedOrder(null);
     setErrorMessage(null);
     setInputText('');
   }
@@ -255,17 +293,14 @@ export function PublicAgentView({
                 <p className="font-body text-body-sm text-status-done-fg text-pretty">
                   {bookedOrder.client} ({bookedOrder.phone}) · {bookedOrder.address} —{' '}
                   {bookedOrder.day === 'hoy' ? 'Hoy' : 'Mañana'} ({getDayLabel(bookedOrder.day)}),{' '}
-                  {bookedOrder.time} con {bookedOrder.crew} ({bookedOrder.tech}).
+                  {bookedOrder.time} con {bookedOrder.crew} ({bookedOrder.tech}). Tu cita ya quedó registrada y no es necesario volver a agendar.
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={handleNewConversation}
-              className="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:border-light-primary cursor-pointer whitespace-nowrap shrink-0"
-            >
-              Nueva consulta
-            </button>
+            <span className="inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-status-done-fg whitespace-nowrap shrink-0">
+              <MaterialIcon name="lock" className="text-body-sm" />
+              Cita ya agendada
+            </span>
           </div>
         )}
 
@@ -286,13 +321,15 @@ export function PublicAgentView({
                 </span>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={handleNewConversation}
-              className="font-label text-label-sm text-light-on-surface-variant hover:text-light-primary cursor-pointer whitespace-nowrap shrink-0"
-            >
-              Reiniciar chat
-            </button>
+            {!bookedOrder && (
+              <button
+                type="button"
+                onClick={handleNewConversation}
+                className="font-label text-label-sm text-light-on-surface-variant hover:text-light-primary cursor-pointer whitespace-nowrap shrink-0"
+              >
+                Reiniciar chat
+              </button>
+            )}
           </div>
 
           <div className="p-gutter-lg flex-1 flex flex-col gap-gutter-md overflow-y-auto climaflow-scroll max-h-[58vh]">
@@ -368,7 +405,7 @@ export function PublicAgentView({
 
           <div className="p-gutter-md bg-light-surface-container-low border-t border-light-outline-variant flex flex-col gap-gutter-sm">
             <div className="flex flex-wrap items-center gap-gutter-xs">
-              {CUSTOMER_PROMPTS.map((item) => (
+              {CUSTOMER_PROMPTS.filter((item) => !bookedOrder || item.label !== 'Agendar visita').map((item) => (
                 <button
                   key={item.label}
                   type="button"

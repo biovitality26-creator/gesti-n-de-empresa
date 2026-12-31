@@ -274,6 +274,7 @@ export function useClimaFlowStore() {
         source: 'Agente IA',
         estimatedPrice,
         notes: 'Agendado directamente desde conversación del Agente ClimaFlow.',
+        chatId: params.chatId,
       };
 
       const confirmMessage: ChatMessage = {
@@ -406,6 +407,7 @@ export function useClimaFlowStore() {
         source: 'Agente IA',
         estimatedPrice,
         notes: 'Agendado directamente desde conversación del Agente ClimaFlow (horario personalizado).',
+        chatId: params.chatId,
       };
 
       const nextCosting: JobCostItem = {

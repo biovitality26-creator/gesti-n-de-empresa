@@ -273,6 +273,7 @@ export default function App() {
         <AgentView
           chats={state.chats}
           slots={state.slots}
+          orders={state.orders}
           knowledgeBase={state.knowledgeBase}
           initialChatId={focusedChatId}
           onAppendMessages={appendMessages}

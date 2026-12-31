@@ -55,6 +55,7 @@ export interface ServiceOrder {
   source: 'Agente IA' | 'CRM' | 'Manual';
   estimatedPrice: number;
   notes?: string;
+  chatId?: string;
 }
 
 export type LeadStatus = 'Nueva' | 'En contacto' | 'Agendada' | 'Descartada';

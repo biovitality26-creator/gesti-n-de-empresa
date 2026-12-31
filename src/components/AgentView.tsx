@@ -8,6 +8,7 @@ import { MaterialIcon } from './MaterialIcon';
 interface AgentViewProps {
   chats: ChatThread[];
   slots: ScheduleSlot[];
+  orders: ServiceOrder[];
   knowledgeBase: KnowledgeBase;
   initialChatId?: string;
   onAppendMessages: (chatId: string, messages: ChatMessage[], detectedService?: string) => void;
@@ -45,6 +46,7 @@ const QUICK_PROMPTS = [
 export function AgentView({
   chats,
   slots,
+  orders,
   knowledgeBase,
   initialChatId,
   onAppendMessages,
@@ -70,6 +72,7 @@ export function AgentView({
   const [isSending, setIsSending] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [lastBookedOrder, setLastBookedOrder] = useState<ServiceOrder | null>(null);
+  const [unlockedChatIds, setUnlockedChatIds] = useState<Record<string, boolean>>({});
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -85,6 +88,23 @@ export function AgentView({
     () => chats.find((c) => c.id === selectedChatId) ?? chats[0],
     [chats, selectedChatId]
   );
+
+  const activeChatBooking = useMemo(() => {
+    if (!activeChat || unlockedChatIds[activeChat.id]) return null;
+    if (lastBookedOrder && (!lastBookedOrder.chatId || lastBookedOrder.chatId === activeChat.id)) {
+      return lastBookedOrder;
+    }
+    return (
+      orders.find(
+        (o) =>
+          o.chatId === activeChat.id &&
+          o.status !== 'Completada' &&
+          o.source === 'Agente IA'
+      ) ?? null
+    );
+  }, [activeChat, orders, lastBookedOrder, unlockedChatIds]);
+
+  const isBookingLocked = Boolean(activeChatBooking);
 
   const daySlots = useMemo(
     () => slots.filter((s) => s.day === selectedDay),
@@ -153,6 +173,16 @@ export function AgentView({
           })),
           knowledgeBase,
           clientClock: getClientClockPayload(new Date()),
+          existingBooking: activeChatBooking
+            ? {
+                id: activeChatBooking.id,
+                dateLabel: activeChatBooking.dateLabel,
+                time: activeChatBooking.time,
+                tech: activeChatBooking.tech,
+                crew: activeChatBooking.crew,
+                service: activeChatBooking.service,
+              }
+            : null,
         }),
       });
 
@@ -188,6 +218,10 @@ export function AgentView({
 
       onAppendMessages(activeChat.id, [agentMsg], data.detectedService);
 
+      if (isBookingLocked) {
+        return;
+      }
+
       if (data.bookSlotId) {
         const bookedSlot = slots.find((s) => s.id === data.bookSlotId && s.available);
         if (bookedSlot) {
@@ -204,6 +238,7 @@ export function AgentView({
             address: data.bookingAddress,
           });
           if (created) {
+            setUnlockedChatIds((prev) => ({ ...prev, [activeChat.id]: false }));
             setLastBookedOrder(created);
           }
           return;
@@ -224,6 +259,7 @@ export function AgentView({
           address: data.bookingAddress,
         });
         if (created) {
+          setUnlockedChatIds((prev) => ({ ...prev, [activeChat.id]: false }));
           setSelectedDay(created.day);
           setLastBookedOrder(created);
         }
@@ -268,13 +304,14 @@ export function AgentView({
   }
 
   function handleConfirmBooking() {
-    if (!activeChat || !activeSlot || !activeSlot.available) return;
+    if (!activeChat || !activeSlot || !activeSlot.available || isBookingLocked) return;
     const order = onBookAppointment({
       chatId: activeChat.id,
       day: selectedDay,
       slotId: activeSlot.id,
     });
     if (order) {
+      setUnlockedChatIds((prev) => ({ ...prev, [activeChat.id]: false }));
       setLastBookedOrder(order);
     }
   }
@@ -571,10 +608,10 @@ export function AgentView({
                 <button
                   key={slot.id}
                   type="button"
-                  disabled={!slot.available}
+                  disabled={!slot.available || isBookingLocked}
                   onClick={() => setSelectedSlotId(slot.id)}
                   className={`rounded p-gutter-md flex items-center justify-between gap-gutter-sm text-left transition-colors duration-state-change ${
-                    !slot.available
+                    !slot.available || isBookingLocked
                       ? 'bg-status-pending-bg border border-light-outline-variant opacity-75 cursor-not-allowed'
                       : isSelected
                         ? 'bg-light-surface-container-low border-2 border-light-primary cursor-pointer'
@@ -627,15 +664,19 @@ export function AgentView({
         <div className="mt-auto pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-sm">
           <button
             type="button"
-            disabled={!activeSlot || !activeSlot.available}
+            disabled={isBookingLocked || !activeSlot || !activeSlot.available}
             onClick={handleConfirmBooking}
             className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change disabled:opacity-50 cursor-pointer whitespace-nowrap"
           >
-            <MaterialIcon name="event_available" className="text-title-md" />
-            <span className="font-label text-label-lg">Confirmar y agendar en calendario</span>
+            <MaterialIcon name={isBookingLocked ? 'lock' : 'event_available'} className="text-title-md" />
+            <span className="font-label text-label-lg">
+              {isBookingLocked && activeChatBooking
+                ? `Cita bloqueada · ${activeChatBooking.id}`
+                : 'Confirmar y agendar en calendario'}
+            </span>
           </button>
 
-          {lastBookedOrder && (
+          {activeChatBooking && (
             <div
               role="status"
               className="rounded bg-status-done-bg border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-xs"
@@ -646,19 +687,32 @@ export function AgentView({
                   className="text-title-md text-status-done-fg shrink-0"
                 />
                 <p className="font-body text-body-sm text-status-done-fg text-pretty">
-                  Cita {lastBookedOrder.id} agendada para {lastBookedOrder.client} ({lastBookedOrder.phone})
-                  {lastBookedOrder.address ? ` · ${lastBookedOrder.address}` : ''} —{' '}
-                  {lastBookedOrder.day === 'hoy' ? 'Hoy' : 'Mañana'} {lastBookedOrder.time} con{' '}
-                  {lastBookedOrder.crew} ({lastBookedOrder.tech}).
+                  Cita {activeChatBooking.id} ya agendada para {activeChatBooking.client} ({activeChatBooking.phone})
+                  {activeChatBooking.address ? ` · ${activeChatBooking.address}` : ''} —{' '}
+                  {activeChatBooking.day === 'hoy' ? 'Hoy' : 'Mañana'} {activeChatBooking.time} con{' '}
+                  {activeChatBooking.crew} ({activeChatBooking.tech}). No se pueden programar citas duplicadas.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => onOpenSchedule(lastBookedOrder.day)}
-                className="self-start pl-7 font-label text-label-sm text-status-done-fg underline cursor-pointer"
-              >
-                Ver en Agenda y Despacho
-              </button>
+              <div className="flex flex-wrap items-center gap-gutter-md pl-7">
+                <button
+                  type="button"
+                  onClick={() => onOpenSchedule(activeChatBooking.day)}
+                  className="font-label text-label-sm text-status-done-fg underline cursor-pointer"
+                >
+                  Ver en Agenda y Despacho
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!activeChat) return;
+                    setLastBookedOrder(null);
+                    setUnlockedChatIds((prev) => ({ ...prev, [activeChat.id]: true }));
+                  }}
+                  className="font-label text-label-sm text-light-on-surface-variant hover:text-light-primary underline cursor-pointer"
+                >
+                  Permitir nueva cita
+                </button>
+              </div>
             </div>
           )}
         </div>

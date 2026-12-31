@@ -66,6 +66,18 @@ app.post('/api/agent', async (req, res) => {
     const todayLabel = typeof clock?.todayLabel === 'string' ? clock.todayLabel : 'Hoy';
     const tomorrowLabel = typeof clock?.tomorrowLabel === 'string' ? clock.tomorrowLabel : 'Mañana';
     const timezone = typeof clock?.timezone === 'string' ? clock.timezone : 'Local';
+    const existingBooking =
+      body.existingBooking && typeof body.existingBooking === 'object'
+        ? (body.existingBooking as {
+            id?: string;
+            dateLabel?: string;
+            time?: string;
+            tech?: string;
+            crew?: string;
+            service?: string;
+          })
+        : null;
+    const hasExistingBooking = Boolean(existingBooking && existingBooking.id);
 
     if (!userMessage) {
       res.status(400).json({ error: 'El mensaje del cliente es obligatorio.' });
@@ -156,7 +168,11 @@ Reglas de respuesta:
 - REGLA DE COHERENCIA ESTRICTA: El técnico, la cuadrilla y el horario que menciones en "paragraphs" DEBEN coincidir SIEMPRE exactamente con "bookSlotId" (o "suggestedSlotId", o "customBookTech"/"customBookTime"). NUNCA digas "Jonnathan Marchan (2° Cuadrilla)" en el texto y devuelvas un ID de "Henry Marchan (1° Cuadrilla)". Si la zona es Caraballeda, Macuto o La Guaira (ciudad), asigna siempre 2° Cuadrilla (Jonnathan Marchan). Si la zona es Maiquetía, Carlos Soublette, Urimare o Catia La Mar, asigna siempre 1° Cuadrilla (Henry Marchan). Si es urgencia o inspección, asigna 3° Cuadrilla (Andrea Vega).
 - Si aún no se agenda pero recomiendas un turno de la lista, llena SIEMPRE "suggestedSlotId" con el ID exacto de ese turno.
 - Si el mensaje permite detectar o refinar el tipo de servicio, indícalo brevemente en "detectedService" (máximo 6 palabras). Si no cambia, conserva "${currentService}".
-- Indica "suggestedDay" como "hoy" o "manana" según la recomendación o el turno elegido.`;
+- Indica "suggestedDay" como "hoy" o "manana" según la recomendación o el turno elegido.${
+      hasExistingBooking
+        ? `\n\nBLOQUEO DE CITA ACTIVA (PRIORIDAD MÁXIMA):\nEste cliente YA tiene una cita programada: Orden ${existingBooking?.id} (${existingBooking?.service || 'Servicio técnico'}) para ${existingBooking?.dateLabel || ''} ${existingBooking?.time || ''} con ${existingBooking?.crew || ''} (${existingBooking?.tech || ''}).\nNO vuelvas a agendar otra cita, NO asignes otro horario ni pidas datos para agendar de nuevo. Si el cliente intenta programar otra cita o cambiar la hora, infórmale con amabilidad que ya tiene la orden ${existingBooking?.id} agendada y que nuestro equipo de despacho le ayudará si necesita reprogramarla. Deja SIEMPRE "bookSlotId", "customBookDay", "customBookTime", "customBookTech", "bookingClientName", "bookingPhone" y "bookingAddress" vacíos "".`
+        : ''
+    }`;
 
     const prompt = `Ficha de referencia del chat: ${clientName} (${clientMeta})
 IMPORTANTE: Ignora los datos de la ficha si el cliente NO ha confirmado explícitamente su nombre, teléfono y dirección dentro del historial de mensajes de abajo.
@@ -285,6 +301,7 @@ ${userMessage}`;
     const bookingAddress =
       typeof parsed.bookingAddress === 'string' ? parsed.bookingAddress.trim() : '';
     const hasRequiredContact = Boolean(bookingClientName && bookingPhone && bookingAddress);
+    const canBookNow = hasRequiredContact && !hasExistingBooking;
 
     const availableSlots = slots.filter((s) => s.available);
     const validAvailableIds = new Set(availableSlots.map((s) => s.id));
@@ -360,19 +377,21 @@ ${userMessage}`;
     };
 
     let bookSlotId =
-      hasRequiredContact &&
+      canBookNow &&
       typeof parsed.bookSlotId === 'string' &&
       validAvailableIds.has(parsed.bookSlotId.trim())
         ? parsed.bookSlotId.trim()
         : '';
 
     let suggestedSlotId =
-      typeof parsed.suggestedSlotId === 'string' && validAvailableIds.has(parsed.suggestedSlotId.trim())
+      !hasExistingBooking &&
+      typeof parsed.suggestedSlotId === 'string' &&
+      validAvailableIds.has(parsed.suggestedSlotId.trim())
         ? parsed.suggestedSlotId.trim()
         : '';
 
     let customBookDay: '' | 'hoy' | 'manana' =
-      hasRequiredContact &&
+      canBookNow &&
       !bookSlotId &&
       (parsed.customBookDay === 'hoy' || parsed.customBookDay === 'manana')
         ? parsed.customBookDay
@@ -393,7 +412,7 @@ ${userMessage}`;
     }
 
     // Align booked slot (or custom booking) with the technician/time explicitly named in the reply.
-    if (hasRequiredContact) {
+    if (canBookNow) {
       const currentBooked = availableSlots.find((s) => s.id === bookSlotId);
       const replyConfirmsBooking =
         /tomado nota|quedará a cargo|queda agendada|cita confirmada|hemos agendado|agendamos tu|confirmamos tu cita/i.test(
@@ -438,13 +457,14 @@ ${userMessage}`;
         ? availableSlots.find((s) => s.id === bookSlotId)?.day ?? mentionedDay
         : customBookDay || (suggestedSlotId ? availableSlots.find((s) => s.id === suggestedSlotId)?.day ?? mentionedDay : mentionedDay),
       suggestedSlotId: bookSlotId || suggestedSlotId,
-      bookSlotId,
-      customBookDay,
-      customBookTime: customBookDay ? customBookTime : '',
-      customBookTech: customBookDay ? customBookTech || mentionedTech : '',
-      bookingClientName: hasRequiredContact ? bookingClientName : '',
-      bookingPhone: hasRequiredContact ? bookingPhone : '',
-      bookingAddress: hasRequiredContact ? bookingAddress : '',
+      bookSlotId: hasExistingBooking ? '' : bookSlotId,
+      customBookDay: hasExistingBooking ? '' : customBookDay,
+      customBookTime: !hasExistingBooking && customBookDay ? customBookTime : '',
+      customBookTech: !hasExistingBooking && customBookDay ? customBookTech || mentionedTech : '',
+      bookingClientName: canBookNow ? bookingClientName : '',
+      bookingPhone: canBookNow ? bookingPhone : '',
+      bookingAddress: canBookNow ? bookingAddress : '',
+      bookingBlocked: hasExistingBooking,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Error al consultar el agente virtual.';
