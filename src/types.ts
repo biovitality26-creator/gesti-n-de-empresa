@@ -1,4 +1,7 @@
-export type ModuleId = 'crm' | 'agente' | 'agenda' | 'costeo' | 'facturas' | 'finanzas' | 'conocimiento';
+export type ModuleId = 'crm' | 'agente' | 'agenda' | 'costeo' | 'facturas' | 'finanzas' | 'conocimiento' | 'accesos';
+
+export type AppViewMode = 'cliente' | 'cuadrillas' | 'admin';
+export type UserRole = 'tech' | 'admin';
 
 export type DayKey = 'hoy' | 'manana';
 

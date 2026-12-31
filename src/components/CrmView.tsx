@@ -6,7 +6,7 @@ interface CrmViewProps {
   leads: CrmLead[];
   onUpdateLeadStatus: (leadId: string, status: LeadStatus) => void;
   onAddLead: (lead: Omit<CrmLead, 'id' | 'receivedAt' | 'status'>) => void;
-  onOpenChat: (chatId: string) => void;
+  onOpenChat?: (chatId: string) => void;
 }
 
 const LEAD_STATUS_BADGE: Record<LeadStatus, string> = {
@@ -402,7 +402,7 @@ export function CrmView({
                     </select>
                   </td>
                   <td className="py-gutter-md px-gutter-lg align-top text-right">
-                    {lead.linkedChatId ? (
+                    {lead.linkedChatId && onOpenChat ? (
                       <button
                         type="button"
                         onClick={() => onOpenChat(lead.linkedChatId!)}

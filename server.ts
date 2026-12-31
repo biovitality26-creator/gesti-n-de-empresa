@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -321,6 +322,120 @@ ${userMessage}`;
     console.error('[/api/agent] error:', message);
     res.status(500).json({ error: message });
   }
+});
+
+const AUTH_TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
+
+function safeEqual(a: string, b: string): boolean {
+  const hashA = crypto.createHash('sha256').update(a).digest();
+  const hashB = crypto.createHash('sha256').update(b).digest();
+  return crypto.timingSafeEqual(hashA, hashB);
+}
+
+function getAuthSecret(adminCode: string, techCode: string): string {
+  if (process.env.AUTH_SESSION_SECRET?.trim()) {
+    return process.env.AUTH_SESSION_SECRET.trim();
+  }
+  return crypto
+    .createHash('sha256')
+    .update(`climaflow-session:${adminCode}:${techCode}`)
+    .digest('hex');
+}
+
+function signAuthToken(role: 'admin' | 'tech', secret: string): string {
+  const payload = Buffer.from(
+    JSON.stringify({ role, exp: Date.now() + AUTH_TOKEN_TTL_MS })
+  ).toString('base64url');
+  const sig = crypto.createHmac('sha256', secret).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifyAuthToken(token: string, secret: string): 'admin' | 'tech' | null {
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [payload, sig] = parts;
+  const expected = crypto.createHmac('sha256', secret).update(payload).digest('base64url');
+  if (!safeEqual(sig, expected)) return null;
+  try {
+    const decoded = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+      role?: string;
+      exp?: number;
+    };
+    if (!decoded || typeof decoded.exp !== 'number' || decoded.exp < Date.now()) return null;
+    return decoded.role === 'admin' || decoded.role === 'tech' ? decoded.role : null;
+  } catch {
+    return null;
+  }
+}
+
+app.post('/api/auth', (req, res) => {
+  const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+  const adminCode = process.env.ADMIN_ACCESS_CODE?.trim() ?? '';
+  const techCode = process.env.TECH_ACCESS_CODE?.trim() ?? '';
+
+  if (!adminCode && !techCode) {
+    res.status(503).json({
+      error:
+        'Aún no se han configurado los códigos de acceso en el servidor. Agrega ADMIN_ACCESS_CODE y TECH_ACCESS_CODE en las variables de entorno (Vercel o Secretos) y vuelve a desplegar.',
+    });
+    return;
+  }
+
+  const secret = getAuthSecret(adminCode, techCode);
+  const action = typeof body.action === 'string' ? body.action : 'login';
+
+  if (action === 'verify') {
+    const token = typeof body.token === 'string' ? body.token.trim() : '';
+    const role = token ? verifyAuthToken(token, secret) : null;
+    if (!role) {
+      res.status(401).json({ valid: false });
+      return;
+    }
+    res.json({ valid: true, role });
+    return;
+  }
+
+  const requestedRole = body.role === 'admin' ? 'admin' : 'tech';
+  const code = typeof body.code === 'string' ? body.code.trim() : '';
+
+  if (!code) {
+    res.status(400).json({ error: 'Ingresa tu código de acceso.' });
+    return;
+  }
+
+  if (requestedRole === 'admin') {
+    if (!adminCode) {
+      res.status(503).json({
+        error: 'Falta configurar ADMIN_ACCESS_CODE en las variables de entorno del servidor.',
+      });
+      return;
+    }
+    if (!safeEqual(code, adminCode)) {
+      res.status(401).json({ error: 'Código de administrador incorrecto.' });
+      return;
+    }
+    res.json({ role: 'admin', token: signAuthToken('admin', secret) });
+    return;
+  }
+
+  if (adminCode && safeEqual(code, adminCode)) {
+    res.json({ role: 'admin', token: signAuthToken('admin', secret) });
+    return;
+  }
+
+  if (!techCode) {
+    res.status(503).json({
+      error: 'Falta configurar TECH_ACCESS_CODE en las variables de entorno del servidor.',
+    });
+    return;
+  }
+
+  if (!safeEqual(code, techCode)) {
+    res.status(401).json({ error: 'Código de cuadrilla incorrecto.' });
+    return;
+  }
+
+  res.json({ role: 'tech', token: signAuthToken('tech', secret) });
 });
 
 app.get('/api/health', (_req, res) => {

@@ -1,4 +1,4 @@
-import { ModuleId } from '../types';
+import { ModuleId, UserRole } from '../types';
 import { MaterialIcon } from './MaterialIcon';
 
 interface SidebarProps {
@@ -7,6 +7,8 @@ interface SidebarProps {
   newLeadsCount: number;
   todayOrdersCount: number;
   activeTechsCount: number;
+  role: UserRole;
+  onLogout: () => void;
 }
 
 interface NavItem {
@@ -23,7 +25,10 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'facturas', label: 'Facturas y Gastos', icon: 'receipt_long' },
   { id: 'finanzas', label: 'Flujo de Caja', icon: 'monitoring' },
   { id: 'conocimiento', label: 'Base de Conocimiento', icon: 'menu_book' },
+  { id: 'accesos', label: 'Enlaces y QR', icon: 'qr_code_2' },
 ];
+
+const TECH_ALLOWED_MODULES = new Set<ModuleId>(['crm', 'agenda']);
 
 export function Sidebar({
   activeModule,
@@ -31,14 +36,22 @@ export function Sidebar({
   newLeadsCount,
   todayOrdersCount,
   activeTechsCount,
+  role,
+  onLogout,
 }: SidebarProps) {
+  const visibleItems =
+    role === 'admin'
+      ? NAV_ITEMS
+      : NAV_ITEMS.filter((item) => TECH_ALLOWED_MODULES.has(item.id));
+  const homeModule: ModuleId = role === 'admin' ? 'agente' : 'agenda';
+
   return (
     <aside className="print:hidden w-full lg:w-60 lg:min-h-screen shrink-0 bg-light-surface-container-low border-b lg:border-b-0 lg:border-r border-light-outline-variant flex flex-col justify-between p-gutter-lg gap-gutter-xl">
       <div className="flex flex-col gap-gutter-xl">
         {/* Marca */}
         <button
           type="button"
-          onClick={() => onSelectModule('agente')}
+          onClick={() => onSelectModule(homeModule)}
           className="flex items-center gap-gutter-sm px-gutter-sm text-left cursor-pointer"
         >
           <div className="w-8 h-8 rounded-sm bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
@@ -59,7 +72,7 @@ export function Sidebar({
           aria-label="Módulos de la aplicación"
           className="grid grid-cols-2 sm:grid-cols-3 lg:flex lg:flex-col gap-gutter-xs"
         >
-          {NAV_ITEMS.map((item) => {
+          {visibleItems.map((item) => {
             const isActive = activeModule === item.id;
             return (
               <button
@@ -112,24 +125,35 @@ export function Sidebar({
         </nav>
       </div>
 
-      {/* Resumen de cuadrillas */}
-      <div className="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
-        <div className="flex items-center justify-between gap-gutter-sm">
-          <span className="font-label text-label-sm text-light-on-surface-variant">
-            Cuadrillas activas
+      {/* Resumen de cuadrillas y sesión */}
+      <div className="flex flex-col gap-gutter-sm">
+        <div className="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+          <div className="flex items-center justify-between gap-gutter-sm">
+            <span className="font-label text-label-sm text-light-on-surface-variant">
+              {role === 'admin' ? 'Administrador' : 'Vista Cuadrillas'}
+            </span>
+            <span
+              role="status"
+              aria-label="Técnicos activos en campo"
+              className="inline-block w-2.5 h-2.5 rounded-full bg-light-secondary"
+            />
+          </div>
+          <span className="font-title text-title-md text-light-on-surface tabular-nums">
+            {activeTechsCount} cuadrillas en ruta
           </span>
-          <span
-            role="status"
-            aria-label="Técnicos activos en campo"
-            className="inline-block w-2.5 h-2.5 rounded-full bg-light-secondary"
-          />
+          <span className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
+            {todayOrdersCount} órdenes programadas hoy
+          </span>
         </div>
-        <span className="font-title text-title-md text-light-on-surface tabular-nums">
-          {activeTechsCount} cuadrillas en ruta
-        </span>
-        <span className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-          {todayOrdersCount} órdenes programadas hoy
-        </span>
+
+        <button
+          type="button"
+          onClick={onLogout}
+          className="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-error hover:border-light-error transition-colors cursor-pointer"
+        >
+          <MaterialIcon name="logout" className="text-body-md" />
+          <span className="font-label text-label-sm">Cerrar sesión</span>
+        </button>
       </div>
     </aside>
   );

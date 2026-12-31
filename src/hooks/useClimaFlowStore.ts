@@ -553,6 +553,100 @@ export function useClimaFlowStore() {
     }));
   }, []);
 
+  const bookPublicAppointment = useCallback(
+    (params: {
+      day: DayKey;
+      slotId?: string;
+      time?: string;
+      tech?: string;
+      crew?: string;
+      service: string;
+      clientName: string;
+      phone: string;
+      address: string;
+      equipment?: string;
+    }): ServiceOrder => {
+      const current = stateRef.current;
+      const orderId = `OS-${current.nextOrderNumber}`;
+      const slot = params.slotId
+        ? current.slots.find((s) => s.id === params.slotId && s.available)
+        : undefined;
+      const mappedCrew = slot
+        ? { tech: slot.tech, crew: slot.crew }
+        : normalizeCrew(params.crew, params.tech ?? CREWS[0].tech);
+      const serviceLabel = params.service.trim() || 'Diagnóstico y revisión HVAC';
+      const estimatedPrice = serviceLabel.toLowerCase().includes('cassette')
+        ? 145
+        : serviceLabel.toLowerCase().includes('instalación')
+          ? 0
+          : 65;
+
+      const createdOrder: ServiceOrder = {
+        id: orderId,
+        client: params.clientName.trim(),
+        phone: params.phone.trim(),
+        address: params.address.trim(),
+        equipment: params.equipment?.trim() || 'Por confirmar en visita',
+        service: serviceLabel,
+        day: slot ? slot.day : params.day,
+        dateLabel: getDayLabel(slot ? slot.day : params.day),
+        time: slot ? slot.time : params.time?.trim() || '09:00 – 11:00',
+        tech: mappedCrew.tech,
+        crew: mappedCrew.crew,
+        status: 'Pendiente',
+        source: 'Agente IA',
+        estimatedPrice,
+        notes: 'Agendado por el cliente desde el enlace público / código QR.',
+      };
+
+      const nextLead: CrmLead = {
+        id: `CRM-${105 + current.leads.length}`,
+        client: createdOrder.client,
+        contact: createdOrder.client,
+        phone: createdOrder.phone,
+        address: createdOrder.address,
+        channel: 'Web',
+        equipment: createdOrder.equipment,
+        issue: serviceLabel,
+        priority: 'Alta',
+        status: 'Agendada',
+        receivedAt: `Hoy · ${formatCurrentTime()}`,
+        orderId,
+        estimatedValue: estimatedPrice > 0 ? estimatedPrice : 45,
+      };
+
+      const nextCosting: JobCostItem = {
+        id: `CST-${Date.now()}`,
+        orderId,
+        client: createdOrder.client,
+        service: serviceLabel,
+        tech: createdOrder.tech,
+        billedAmount: estimatedPrice > 0 ? estimatedPrice : 45,
+        materialsCost: 15,
+        laborHours: 1.5,
+        hourlyRate: 26,
+        transportCost: 10,
+        status: 'Borrador',
+      };
+
+      setState((prev) => ({
+        ...prev,
+        nextOrderNumber: prev.nextOrderNumber + 1,
+        slots: slot
+          ? prev.slots.map((s) =>
+              s.id === slot.id ? { ...s, available: false, bookedOrderId: orderId } : s
+            )
+          : prev.slots,
+        orders: [createdOrder, ...prev.orders],
+        leads: [nextLead, ...prev.leads],
+        costings: [nextCosting, ...prev.costings],
+      }));
+
+      return createdOrder;
+    },
+    []
+  );
+
   const resetDemoData = useCallback(() => {
     setState(INITIAL_CLIMAFLOW_STATE);
     window.localStorage.removeItem(STORAGE_KEY);
@@ -563,6 +657,7 @@ export function useClimaFlowStore() {
     appendMessages,
     bookAppointmentFromChat,
     bookCustomAppointmentFromChat,
+    bookPublicAppointment,
     updateOrderStatus,
     addManualOrder,
     updateLeadStatus,
