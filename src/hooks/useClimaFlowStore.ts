@@ -4,6 +4,7 @@ import {
   INITIAL_CLIMAFLOW_STATE,
   INITIAL_KNOWLEDGE_BASE,
   normalizeCrew,
+  resolveCrewByAddress,
 } from '../data/initialData';
 import {
   ChatMessage,
@@ -280,7 +281,7 @@ export function useClimaFlowStore() {
         from: 'agent',
         time: formatCurrentTime(),
         paragraphs: [
-          `Confirmado: agendamos la orden ${orderId} (${serviceLabel}) para ${dayNameLabel} de ${slot.time} con ${slot.tech}${finalAddress ? ` en ${finalAddress}` : ''}.`,
+          `Confirmado: agendamos la orden ${orderId} (${serviceLabel}) para ${dayNameLabel} de ${slot.time} con ${slot.crew} (${slot.tech})${finalAddress ? ` en ${finalAddress}` : ''}.`,
         ],
       };
 
@@ -382,7 +383,10 @@ export function useClimaFlowStore() {
         : serviceLabel.toLowerCase().includes('instalación')
           ? 0
           : 120;
-      const mappedCrew = normalizeCrew(params.crew, params.tech ?? CREWS[0].tech);
+      const zoneCrew = resolveCrewByAddress(params.address);
+      const mappedCrew = params.crew || params.tech
+        ? normalizeCrew(params.crew, params.tech ?? zoneCrew?.tech ?? CREWS[0].tech)
+        : zoneCrew ?? { tech: CREWS[0].tech, crew: CREWS[0].crew };
       const tech = mappedCrew.tech;
       const crew = mappedCrew.crew;
 
@@ -571,9 +575,12 @@ export function useClimaFlowStore() {
       const slot = params.slotId
         ? current.slots.find((s) => s.id === params.slotId && s.available)
         : undefined;
+      const zoneCrew = resolveCrewByAddress(params.address);
       const mappedCrew = slot
         ? { tech: slot.tech, crew: slot.crew }
-        : normalizeCrew(params.crew, params.tech ?? CREWS[0].tech);
+        : params.crew || params.tech
+          ? normalizeCrew(params.crew, params.tech ?? zoneCrew?.tech ?? CREWS[0].tech)
+          : zoneCrew ?? { tech: CREWS[0].tech, crew: CREWS[0].crew };
       const serviceLabel = params.service.trim() || 'Diagnóstico y revisión HVAC';
       const estimatedPrice = serviceLabel.toLowerCase().includes('cassette')
         ? 145

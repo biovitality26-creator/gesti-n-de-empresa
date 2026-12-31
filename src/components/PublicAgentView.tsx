@@ -18,7 +18,6 @@ interface PublicAgentViewProps {
     phone: string;
     address: string;
   }) => ServiceOrder;
-  onOpenStaffAccess: (mode: 'cuadrillas' | 'admin') => void;
 }
 
 const CUSTOMER_PROMPTS = [
@@ -44,7 +43,6 @@ export function PublicAgentView({
   slots,
   knowledgeBase,
   onBookPublicAppointment,
-  onOpenStaffAccess,
 }: PublicAgentViewProps) {
   const [messages, setMessages] = useState<ChatMessage[]>(() => [createWelcomeMessage()]);
   const [detectedService, setDetectedService] = useState<string>('Consulta general HVAC');
@@ -219,30 +217,10 @@ export function PublicAgentView({
             </div>
           </div>
 
-          <div className="flex items-center gap-gutter-md">
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-full bg-status-done-bg text-status-done-fg whitespace-nowrap shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-status-done-fg" aria-hidden="true" />
-              <span className="font-label text-label-sm">Agente activo · 24/7</span>
-            </span>
-
-            <div className="flex items-center gap-gutter-xs">
-              <button
-                type="button"
-                onClick={() => onOpenStaffAccess('cuadrillas')}
-                className="font-label text-label-sm text-light-on-surface-variant hover:text-light-primary px-gutter-sm py-gutter-xs cursor-pointer whitespace-nowrap"
-              >
-                Cuadrillas
-              </button>
-              <span className="text-light-outline-variant" aria-hidden="true">·</span>
-              <button
-                type="button"
-                onClick={() => onOpenStaffAccess('admin')}
-                className="font-label text-label-sm text-light-on-surface-variant hover:text-light-primary px-gutter-sm py-gutter-xs cursor-pointer whitespace-nowrap"
-              >
-                Admin
-              </button>
-            </div>
-          </div>
+          <span className="inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-full bg-status-done-bg text-status-done-fg whitespace-nowrap shrink-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-status-done-fg" aria-hidden="true" />
+            <span className="font-label text-label-sm">Agente activo · 24/7</span>
+          </span>
         </div>
       </header>
 

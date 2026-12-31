@@ -54,6 +54,32 @@ export function normalizeCrew(
   return { tech: tech || CREWS[0].tech, crew: crew || CREWS[0].crew };
 }
 
+export function resolveCrewByAddress(text?: string): { tech: string; crew: string } | null {
+  const value = (text ?? '').toLowerCase();
+  if (!value) return null;
+  if (
+    value.includes('caraballeda') ||
+    value.includes('macuto') ||
+    value.includes('la guaira') && !value.includes('edo. la guaira') && !value.includes('estado la guaira')
+  ) {
+    return { tech: CREWS[1].tech, crew: CREWS[1].crew };
+  }
+  if (
+    value.includes('catia la mar') ||
+    value.includes('maiquetía') ||
+    value.includes('maiquetia') ||
+    value.includes('carlos soublette') ||
+    value.includes('soublette') ||
+    value.includes('urimare')
+  ) {
+    return { tech: CREWS[0].tech, crew: CREWS[0].crew };
+  }
+  if (value.includes('urgencia') || value.includes('urgente') || value.includes('inspección') || value.includes('inspeccion')) {
+    return { tech: CREWS[2].tech, crew: CREWS[2].crew };
+  }
+  return null;
+}
+
 export const INITIAL_KNOWLEDGE_BASE: KnowledgeBase = {
   faqs: [
     {

@@ -185,7 +185,6 @@ export default function App() {
         slots={state.slots}
         knowledgeBase={state.knowledgeBase}
         onBookPublicAppointment={bookPublicAppointment}
-        onOpenStaffAccess={(mode) => navigateView(mode)}
       />
     );
   }

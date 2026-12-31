@@ -166,8 +166,10 @@ Reglas de respuesta:
 - Si en la conversación del cliente todavía falta CUALQUIERA de esos 3 datos (nombre, teléfono o dirección), **NO agendes todavía**: deja "bookSlotId", "customBookDay", "customBookTime", "customBookTech", "bookingClientName", "bookingPhone" y "bookingAddress" vacíos "", y pide con amabilidad los datos que falten (en una lista breve) junto con la confirmación del horario. No digas que la cita ya está agendada ni confirmada hasta tener los 3 datos.
 - Solo cuando el cliente YA haya dado nombre, teléfono y dirección en la conversación Y confirmado un horario:
   - Si coincide con un turno de la lista disponible, pon su ID exacto en "bookSlotId" (deja customBookDay vacío "").
-  - Si es un horario distinto que no está en los IDs disponibles, deja "bookSlotId" vacío "" y llena "customBookDay" ("hoy" o "manana"), "customBookTime" (ej. "16:00 – 18:00") y "customBookTech" (ej. "Henry Marchan").
+  - Si es un horario distinto que no está en los IDs disponibles, deja "bookSlotId" vacío "" y llena "customBookDay" ("hoy" o "manana"), "customBookTime" (ej. "16:00 – 18:00") y "customBookTech" (debe coincidir exactamente con el técnico nombrado en "paragraphs").
   - Llena obligatoriamente "bookingClientName", "bookingPhone" y "bookingAddress" con los datos exactos que dio el cliente.
+- REGLA DE COHERENCIA ESTRICTA: El técnico, la cuadrilla y el horario que menciones en "paragraphs" DEBEN coincidir SIEMPRE exactamente con "bookSlotId" (o "suggestedSlotId", o "customBookTech"/"customBookTime"). NUNCA digas "Jonnathan Marchan (2° Cuadrilla)" en el texto y devuelvas un ID de "Henry Marchan (1° Cuadrilla)". Si la zona es Caraballeda, Macuto o La Guaira (ciudad), asigna siempre 2° Cuadrilla (Jonnathan Marchan). Si la zona es Maiquetía, Carlos Soublette, Urimare o Catia La Mar, asigna siempre 1° Cuadrilla (Henry Marchan). Si es urgencia o inspección, asigna 3° Cuadrilla (Andrea Vega).
+- Si aún no se agenda pero recomiendas un turno de la lista, llena SIEMPRE "suggestedSlotId" con el ID exacto de ese turno.
 - Si el mensaje permite detectar o refinar el tipo de servicio, indícalo brevemente en "detectedService" (máximo 6 palabras). Si no cambia, conserva "${currentService}".
 - Indica "suggestedDay" como "hoy" o "manana" según la recomendación o el turno elegido.`;
 
@@ -299,23 +301,146 @@ ${userMessage}`;
       typeof parsed.bookingAddress === 'string' ? parsed.bookingAddress.trim() : '';
     const hasRequiredContact = Boolean(bookingClientName && bookingPhone && bookingAddress);
 
-    const validAvailableIds = new Set(slots.filter((s) => s.available).map((s) => s.id));
-    const bookSlotId =
+    const availableSlots = slots.filter((s) => s.available);
+    const validAvailableIds = new Set(availableSlots.map((s) => s.id));
+    const replyText = paragraphs.join(' ').toLowerCase();
+
+    const detectTechFromText = (text: string): string => {
+      if (text.includes('jonnathan') || text.includes('2° cuadrilla') || text.includes('2da cuadrilla')) {
+        return 'Jonnathan Marchan';
+      }
+      if (text.includes('andrea') || text.includes('3° cuadrilla') || text.includes('3ra cuadrilla')) {
+        return 'Andrea Vega';
+      }
+      if (text.includes('henry') || text.includes('1° cuadrilla') || text.includes('1ra cuadrilla')) {
+        return 'Henry Marchan';
+      }
+      return '';
+    };
+
+    const detectTechFromZone = (addr: string): string => {
+      const lower = addr.toLowerCase();
+      if (
+        lower.includes('caraballeda') ||
+        lower.includes('macuto') ||
+        (lower.includes('la guaira') && !lower.includes('edo. la guaira') && !lower.includes('estado la guaira'))
+      ) {
+        return 'Jonnathan Marchan';
+      }
+      if (
+        lower.includes('catia la mar') ||
+        lower.includes('maiquetía') ||
+        lower.includes('maiquetia') ||
+        lower.includes('soublette') ||
+        lower.includes('urimare')
+      ) {
+        return 'Henry Marchan';
+      }
+      if (lower.includes('urgencia') || lower.includes('urgente') || lower.includes('inspección') || lower.includes('inspeccion')) {
+        return 'Andrea Vega';
+      }
+      return '';
+    };
+
+    const detectTimeFromText = (text: string): string => {
+      const match = text.match(/(\d{1,2}:\d{2})\s*(?:a|–|-|hasta)\s*(\d{1,2}:\d{2})/i);
+      if (!match) return '';
+      const pad = (t: string) => {
+        const [h, m] = t.split(':');
+        return `${h.padStart(2, '0')}:${m}`;
+      };
+      return `${pad(match[1])} – ${pad(match[2])}`;
+    };
+
+    const mentionedTech = detectTechFromText(replyText) || detectTechFromZone(bookingAddress || userMessage);
+    const mentionedDay: 'hoy' | 'manana' =
+      replyText.includes('mañana') && !replyText.includes('hoy') ? 'manana' : parsed.suggestedDay === 'manana' ? 'manana' : 'hoy';
+    const mentionedTime = detectTimeFromText(replyText);
+
+    const findMatchingSlot = (preferredTech: string, preferredDay: 'hoy' | 'manana', preferredTime: string) => {
+      const byDay = availableSlots.filter((s) => s.day === preferredDay);
+      if (preferredTech && preferredTime) {
+        const exact = byDay.find(
+          (s) =>
+            s.tech.toLowerCase() === preferredTech.toLowerCase() &&
+            s.time.replace(/\s/g, '') === preferredTime.replace(/\s/g, '')
+        );
+        if (exact) return exact;
+      }
+      if (preferredTech) {
+        const sameTech = byDay.find((s) => s.tech.toLowerCase() === preferredTech.toLowerCase());
+        if (sameTech) return sameTech;
+      }
+      return undefined;
+    };
+
+    let bookSlotId =
       hasRequiredContact &&
       typeof parsed.bookSlotId === 'string' &&
       validAvailableIds.has(parsed.bookSlotId.trim())
         ? parsed.bookSlotId.trim()
         : '';
-    const suggestedSlotId =
+
+    let suggestedSlotId =
       typeof parsed.suggestedSlotId === 'string' && validAvailableIds.has(parsed.suggestedSlotId.trim())
         ? parsed.suggestedSlotId.trim()
         : '';
-    const customBookDay =
+
+    let customBookDay: '' | 'hoy' | 'manana' =
       hasRequiredContact &&
       !bookSlotId &&
       (parsed.customBookDay === 'hoy' || parsed.customBookDay === 'manana')
         ? parsed.customBookDay
         : '';
+
+    let customBookTime =
+      customBookDay && typeof parsed.customBookTime === 'string' ? parsed.customBookTime.trim() : '';
+    let customBookTech =
+      customBookDay && typeof parsed.customBookTech === 'string' ? parsed.customBookTech.trim() : '';
+
+    if (mentionedTech) {
+      const currentSuggested = availableSlots.find((s) => s.id === suggestedSlotId);
+      if (!currentSuggested || currentSuggested.tech.toLowerCase() !== mentionedTech.toLowerCase()) {
+        const better = findMatchingSlot(mentionedTech, mentionedDay, mentionedTime);
+        if (better) suggestedSlotId = better.id;
+      }
+    }
+
+    if (hasRequiredContact) {
+      const currentBooked = availableSlots.find((s) => s.id === bookSlotId);
+      const replyConfirmsBooking =
+        /tomado nota|quedará a cargo|queda agendada|cita confirmada|hemos agendado|agendamos tu|confirmamos tu cita/i.test(
+          replyText
+        );
+
+      if (currentBooked && mentionedTech && currentBooked.tech.toLowerCase() !== mentionedTech.toLowerCase()) {
+        const better = findMatchingSlot(mentionedTech, currentBooked.day, mentionedTime || currentBooked.time);
+        if (better) {
+          bookSlotId = better.id;
+          customBookDay = '';
+          customBookTime = '';
+          customBookTech = '';
+        } else {
+          bookSlotId = '';
+          customBookDay = currentBooked.day;
+          customBookTime = mentionedTime || currentBooked.time;
+          customBookTech = mentionedTech;
+        }
+      } else if (!bookSlotId && !customBookDay && replyConfirmsBooking && (mentionedTech || suggestedSlotId)) {
+        const match = findMatchingSlot(mentionedTech, mentionedDay, mentionedTime);
+        if (match && (!mentionedTime || match.time.replace(/\s/g, '') === mentionedTime.replace(/\s/g, ''))) {
+          bookSlotId = match.id;
+        } else if (mentionedTech) {
+          customBookDay = mentionedDay;
+          customBookTime = mentionedTime || match?.time || '14:00 – 16:00';
+          customBookTech = mentionedTech;
+        } else if (suggestedSlotId) {
+          bookSlotId = suggestedSlotId;
+        }
+      } else if (customBookDay && mentionedTech && customBookTech.toLowerCase() !== mentionedTech.toLowerCase()) {
+        customBookTech = mentionedTech;
+      }
+    }
 
     res.status(200).json({
       paragraphs,
@@ -323,12 +448,14 @@ ${userMessage}`;
         typeof parsed.detectedService === 'string' && parsed.detectedService.trim()
           ? parsed.detectedService.trim()
           : currentService,
-      suggestedDay: parsed.suggestedDay === 'manana' ? 'manana' : 'hoy',
-      suggestedSlotId,
+      suggestedDay: bookSlotId
+        ? availableSlots.find((s) => s.id === bookSlotId)?.day ?? mentionedDay
+        : customBookDay || (suggestedSlotId ? availableSlots.find((s) => s.id === suggestedSlotId)?.day ?? mentionedDay : mentionedDay),
+      suggestedSlotId: bookSlotId || suggestedSlotId,
       bookSlotId,
       customBookDay,
-      customBookTime: customBookDay && typeof parsed.customBookTime === 'string' ? parsed.customBookTime.trim() : '',
-      customBookTech: customBookDay && typeof parsed.customBookTech === 'string' ? parsed.customBookTech.trim() : '',
+      customBookTime: customBookDay ? customBookTime : '',
+      customBookTech: customBookDay ? customBookTech || mentionedTech : '',
       bookingClientName: hasRequiredContact ? bookingClientName : '',
       bookingPhone: hasRequiredContact ? bookingPhone : '',
       bookingAddress: hasRequiredContact ? bookingAddress : '',

@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { resolveCrewByAddress } from '../data/initialData';
 import { formatCurrentTime } from '../hooks/useClimaFlowStore';
 import { ChatMessage, ChatThread, DayKey, KnowledgeBase, ScheduleSlot, ServiceOrder } from '../types';
 import { formatLocalTime, getClientClockPayload, getDayTabLabel } from '../utils/dates';
@@ -210,11 +211,13 @@ export function AgentView({
       }
 
       if (data.customBookDay === 'hoy' || data.customBookDay === 'manana') {
+        const zoneCrew = resolveCrewByAddress(data.bookingAddress);
         const created = onBookCustomAppointment({
           chatId: activeChat.id,
           day: data.customBookDay,
-          time: data.customBookTime || '16:00 – 18:00',
-          tech: data.customBookTech || 'Henry Marchan',
+          time: data.customBookTime || '14:00 – 16:00',
+          tech: data.customBookTech || zoneCrew?.tech,
+          crew: zoneCrew?.crew && !data.customBookTech ? zoneCrew.crew : undefined,
           detectedServiceOverride: data.detectedService,
           clientNameOverride: data.bookingClientName,
           phoneOverride: data.bookingPhone,
@@ -646,7 +649,7 @@ export function AgentView({
                   Cita {lastBookedOrder.id} agendada para {lastBookedOrder.client} ({lastBookedOrder.phone})
                   {lastBookedOrder.address ? ` · ${lastBookedOrder.address}` : ''} —{' '}
                   {lastBookedOrder.day === 'hoy' ? 'Hoy' : 'Mañana'} {lastBookedOrder.time} con{' '}
-                  {lastBookedOrder.tech}.
+                  {lastBookedOrder.crew} ({lastBookedOrder.tech}).
                 </p>
               </div>
               <button
