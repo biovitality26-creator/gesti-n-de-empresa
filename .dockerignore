@@ -1,0 +1,11 @@
+node_modules
+dist
+server.js
+.git
+.env
+.env.*
+!.env.example
+design
+public/assets/aistudio
+*.log
+.DS_Store
