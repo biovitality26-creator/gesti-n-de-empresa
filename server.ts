@@ -40,7 +40,7 @@ function getGeminiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error(
-      'No se encontró la variable de entorno GEMINI_API_KEY. Verifica tu clave en Configuración > Secretos.'
+      'No se encontró la variable de entorno GEMINI_API_KEY. Configúrala en las variables de entorno del servidor (Render/Railway) o en Configuración > Secretos.'
     );
   }
   return new GoogleGenAI({
@@ -342,6 +342,8 @@ async function startServer() {
       app.get('*', (_req, res) => {
         res.sendFile(path.join(distPath, 'index.html'));
       });
+    } else {
+      console.error(`No se encontró la carpeta de compilación en ${distPath}. Ejecuta "npm run build" primero.`);
     }
   }
 
