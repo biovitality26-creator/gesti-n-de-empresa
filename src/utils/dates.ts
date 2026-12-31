@@ -46,13 +46,30 @@ export function formatLocalTime(date: Date = new Date()): string {
   return `${hh}:${mm}`;
 }
 
+export function toLocalIsoDate(date: Date = new Date()): string {
+  const yyyy = date.getFullYear();
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+export function formatIsoDateLabel(isoDate: string): string {
+  const match = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return isoDate;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return formatShortDate(date);
+}
+
 export function getClientClockPayload(now: Date = new Date()) {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local';
+  const tomorrow = getDayDate('manana', now);
   return {
     nowIso: now.toISOString(),
+    todayIso: toLocalIsoDate(now),
+    tomorrowIso: toLocalIsoDate(tomorrow),
     localTime: formatLocalTime(now),
     todayLabel: formatShortDate(now),
-    tomorrowLabel: formatShortDate(getDayDate('manana', now)),
+    tomorrowLabel: formatShortDate(tomorrow),
     timezone: tz,
   };
 }

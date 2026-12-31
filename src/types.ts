@@ -56,6 +56,7 @@ export interface ServiceOrder {
   estimatedPrice: number;
   notes?: string;
   chatId?: string;
+  isoDate?: string;
 }
 
 export type LeadStatus = 'Nueva' | 'En contacto' | 'Agendada' | 'Descartada';

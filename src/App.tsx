@@ -41,6 +41,7 @@ export default function App() {
   const {
     state,
     appendMessages,
+    createNewChatThread,
     bookAppointmentFromChat,
     bookCustomAppointmentFromChat,
     bookPublicAppointment,
@@ -276,6 +277,7 @@ export default function App() {
           orders={state.orders}
           knowledgeBase={state.knowledgeBase}
           initialChatId={focusedChatId}
+          onCreateChat={createNewChatThread}
           onAppendMessages={appendMessages}
           onBookAppointment={bookAppointmentFromChat}
           onBookCustomAppointment={bookCustomAppointmentFromChat}

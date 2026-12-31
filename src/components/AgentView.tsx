@@ -11,6 +11,7 @@ interface AgentViewProps {
   orders: ServiceOrder[];
   knowledgeBase: KnowledgeBase;
   initialChatId?: string;
+  onCreateChat: () => ChatThread;
   onAppendMessages: (chatId: string, messages: ChatMessage[], detectedService?: string) => void;
   onBookAppointment: (params: {
     chatId: string;
@@ -32,6 +33,8 @@ interface AgentViewProps {
     clientNameOverride?: string;
     phoneOverride?: string;
     address?: string;
+    isoDate?: string;
+    dateLabelOverride?: string;
   }) => ServiceOrder | null;
   onOpenSchedule: (day?: DayKey) => void;
   onOpenKnowledgeBase: () => void;
@@ -43,12 +46,45 @@ const QUICK_PROMPTS = [
   { label: 'Cálculo BTU', text: '¿Qué capacidad BTU necesito para una sala?' },
 ];
 
+interface CapturedContact {
+  name?: string;
+  phone?: string;
+  address?: string;
+}
+
+function extractContactFromText(text: string): CapturedContact {
+  const result: CapturedContact = {};
+  const nameMatch = text.match(
+    /(?:me llamo|mi nombre es|soy)\s+([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+){0,2})/i
+  );
+  if (nameMatch?.[1]) {
+    const cleaned = nameMatch[1]
+      .replace(/\s+(?:y|de|del|en|mi|con|para|tel[eé]fono|whatsapp|vivo|estoy|ubicado).*$/i, '')
+      .trim();
+    if (cleaned.length >= 2) {
+      result.name = cleaned;
+    }
+  }
+  const phoneMatch = text.match(/(\+?\d[\d\s-]{7,15}\d)/);
+  if (phoneMatch?.[1]) {
+    result.phone = phoneMatch[1].trim();
+  }
+  const addrMatch = text.match(
+    /(?:direcci[oó]n(?:\s*es)?[:\s]+|vivo en\s+|ubicado en\s+|estoy en\s+)([^.,;\n]{5,90})/i
+  );
+  if (addrMatch?.[1]) {
+    result.address = addrMatch[1].trim();
+  }
+  return result;
+}
+
 export function AgentView({
   chats,
   slots,
   orders,
   knowledgeBase,
   initialChatId,
+  onCreateChat,
   onAppendMessages,
   onBookAppointment,
   onBookCustomAppointment,
@@ -73,6 +109,7 @@ export function AgentView({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [lastBookedOrder, setLastBookedOrder] = useState<ServiceOrder | null>(null);
   const [unlockedChatIds, setUnlockedChatIds] = useState<Record<string, boolean>>({});
+  const [capturedByChat, setCapturedByChat] = useState<Record<string, CapturedContact>>({});
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -149,6 +186,18 @@ export function AgentView({
     };
 
     const historyBefore = activeChat.messages;
+    const inlineContact = extractContactFromText(trimmed);
+    if (inlineContact.name || inlineContact.phone || inlineContact.address) {
+      setCapturedByChat((prev) => ({
+        ...prev,
+        [activeChat.id]: {
+          ...prev[activeChat.id],
+          ...(inlineContact.name ? { name: inlineContact.name } : {}),
+          ...(inlineContact.phone ? { phone: inlineContact.phone } : {}),
+          ...(inlineContact.address ? { address: inlineContact.address } : {}),
+        },
+      }));
+    }
     onAppendMessages(activeChat.id, [clientMsg]);
     setInputText('');
     setIsSending(true);
@@ -195,6 +244,8 @@ export function AgentView({
         customBookDay?: '' | DayKey;
         customBookTime?: string;
         customBookTech?: string;
+        customBookDate?: string;
+        customBookDateLabel?: string;
         bookingClientName?: string;
         bookingPhone?: string;
         bookingAddress?: string;
@@ -217,6 +268,18 @@ export function AgentView({
       };
 
       onAppendMessages(activeChat.id, [agentMsg], data.detectedService);
+
+      if (data.bookingClientName || data.bookingPhone || data.bookingAddress) {
+        setCapturedByChat((prev) => ({
+          ...prev,
+          [activeChat.id]: {
+            ...prev[activeChat.id],
+            ...(data.bookingClientName ? { name: data.bookingClientName } : {}),
+            ...(data.bookingPhone ? { phone: data.bookingPhone } : {}),
+            ...(data.bookingAddress ? { address: data.bookingAddress } : {}),
+          },
+        }));
+      }
 
       if (isBookingLocked) {
         return;
@@ -257,6 +320,8 @@ export function AgentView({
           clientNameOverride: data.bookingClientName,
           phoneOverride: data.bookingPhone,
           address: data.bookingAddress,
+          isoDate: data.customBookDate || undefined,
+          dateLabelOverride: data.customBookDateLabel || undefined,
         });
         if (created) {
           setUnlockedChatIds((prev) => ({ ...prev, [activeChat.id]: false }));
@@ -305,16 +370,30 @@ export function AgentView({
 
   function handleConfirmBooking() {
     if (!activeChat || !activeSlot || !activeSlot.available || isBookingLocked) return;
+    const captured = capturedByChat[activeChat.id];
     const order = onBookAppointment({
       chatId: activeChat.id,
       day: selectedDay,
       slotId: activeSlot.id,
+      clientNameOverride: captured?.name,
+      phoneOverride: captured?.phone,
+      address: captured?.address,
     });
     if (order) {
       setUnlockedChatIds((prev) => ({ ...prev, [activeChat.id]: false }));
       setLastBookedOrder(order);
     }
   }
+
+  function handleStartNewClient() {
+    const created = onCreateChat();
+    setSelectedChatId(created.id);
+    setLastBookedOrder(null);
+    setErrorMessage(null);
+    setInputText('');
+  }
+
+  const activeCaptured = activeChat ? capturedByChat[activeChat.id] : undefined;
 
   const dayLabel = selectedDay === 'hoy' ? 'Hoy' : 'Mañana';
 
@@ -348,6 +427,20 @@ export function AgentView({
         </header>
 
         {/* Selector de clientes atendidos por el agente */}
+        <div className="flex items-center justify-between gap-gutter-sm">
+          <span className="font-label text-label-sm text-light-on-surface-variant">
+            Conversaciones ({chats.length})
+          </span>
+          <button
+            type="button"
+            onClick={handleStartNewClient}
+            className="inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full border border-light-primary text-light-primary hover:bg-status-progress-bg font-label text-label-sm cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <MaterialIcon name="person_add" className="text-body-md" />
+            Nuevo cliente
+          </button>
+        </div>
+
         <section
           aria-label="Conversaciones activas"
           className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch"
@@ -550,7 +643,9 @@ export function AgentView({
               Agendar cita desde el chat
             </h2>
             <span className="font-body text-body-sm text-light-on-surface-variant">
-              {activeChat?.bookClient}
+              {activeCaptured?.name
+                ? `Cliente detectado: ${activeCaptured.name}${activeCaptured.phone ? ` · ${activeCaptured.phone}` : ''}`
+                : activeChat?.bookClient}
             </span>
           </div>
           <MaterialIcon name="event_available" className="text-headline-md text-light-primary shrink-0" />
@@ -689,7 +784,12 @@ export function AgentView({
                 <p className="font-body text-body-sm text-status-done-fg text-pretty">
                   Cita {activeChatBooking.id} ya agendada para {activeChatBooking.client} ({activeChatBooking.phone})
                   {activeChatBooking.address ? ` · ${activeChatBooking.address}` : ''} —{' '}
-                  {activeChatBooking.day === 'hoy' ? 'Hoy' : 'Mañana'} {activeChatBooking.time} con{' '}
+                  {activeChatBooking.isoDate
+                    ? activeChatBooking.dateLabel
+                    : activeChatBooking.day === 'hoy'
+                      ? 'Hoy'
+                      : 'Mañana'}{' '}
+                  {activeChatBooking.time} con{' '}
                   {activeChatBooking.crew} ({activeChatBooking.tech}). No se pueden programar citas duplicadas.
                 </p>
               </div>

@@ -17,6 +17,8 @@ interface PublicAgentViewProps {
     clientName: string;
     phone: string;
     address: string;
+    isoDate?: string;
+    dateLabelOverride?: string;
   }) => ServiceOrder;
 }
 
@@ -138,6 +140,8 @@ export function PublicAgentView({
         customBookDay?: '' | DayKey;
         customBookTime?: string;
         customBookTech?: string;
+        customBookDate?: string;
+        customBookDateLabel?: string;
         bookingClientName?: string;
         bookingPhone?: string;
         bookingAddress?: string;
@@ -204,6 +208,8 @@ export function PublicAgentView({
           clientName: data.bookingClientName,
           phone: data.bookingPhone,
           address: data.bookingAddress,
+          isoDate: data.customBookDate || undefined,
+          dateLabelOverride: data.customBookDateLabel || undefined,
         });
         setBookedOrder(order);
         try {
@@ -292,7 +298,9 @@ export function PublicAgentView({
                 </span>
                 <p className="font-body text-body-sm text-status-done-fg text-pretty">
                   {bookedOrder.client} ({bookedOrder.phone}) · {bookedOrder.address} —{' '}
-                  {bookedOrder.day === 'hoy' ? 'Hoy' : 'Mañana'} ({getDayLabel(bookedOrder.day)}),{' '}
+                  {bookedOrder.isoDate
+                    ? bookedOrder.dateLabel
+                    : `${bookedOrder.day === 'hoy' ? 'Hoy' : 'Mañana'} (${getDayLabel(bookedOrder.day)})`},{' '}
                   {bookedOrder.time} con {bookedOrder.crew} ({bookedOrder.tech}). Tu cita ya quedó registrada y no es necesario volver a agendar.
                 </p>
               </div>

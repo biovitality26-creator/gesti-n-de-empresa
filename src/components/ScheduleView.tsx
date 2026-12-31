@@ -342,7 +342,7 @@ export function ScheduleView({
                         {order.id}
                       </span>
                       <span className="font-body text-body-sm text-light-on-surface-variant">
-                        {getDayLabel(order.day)}
+                        {order.isoDate ? order.dateLabel : getDayLabel(order.day)}
                       </span>
                     </div>
                   </td>

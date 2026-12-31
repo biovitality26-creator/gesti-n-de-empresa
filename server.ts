@@ -65,6 +65,8 @@ app.post('/api/agent', async (req, res) => {
     const localTimeStr = typeof clock?.localTime === 'string' ? clock.localTime : '';
     const todayLabel = typeof clock?.todayLabel === 'string' ? clock.todayLabel : 'Hoy';
     const tomorrowLabel = typeof clock?.tomorrowLabel === 'string' ? clock.tomorrowLabel : 'Mañana';
+    const todayIso = typeof clock?.todayIso === 'string' ? clock.todayIso : new Date().toISOString().slice(0, 10);
+    const tomorrowIso = typeof clock?.tomorrowIso === 'string' ? clock.tomorrowIso : '';
     const timezone = typeof clock?.timezone === 'string' ? clock.timezone : 'Local';
     const existingBooking =
       body.existingBooking && typeof body.existingBooking === 'object'
@@ -133,8 +135,8 @@ Cuadrillas operativas (asigna según la zona o tipo de servicio):
 - 3° Cuadrilla (Andrea Vega): Urgencias e Inspecciones.
 
 Fecha y hora local REAL del usuario:
-- Hoy: ${todayLabel}
-- Mañana: ${tomorrowLabel}
+- Hoy: ${todayLabel} (${todayIso})
+- Mañana: ${tomorrowLabel}${tomorrowIso ? ` (${tomorrowIso})` : ''}
 - Hora actual del usuario: ${localTimeStr || 'No especificada'} (${timezone})
 
 Base de conocimiento HVAC oficial de ClimaFlow:
@@ -162,8 +164,8 @@ Reglas de respuesta:
   3. **Dirección exacta** donde se encuentra el equipo.
 - Si en la conversación del cliente todavía falta CUALQUIERA de esos 3 datos (nombre, teléfono o dirección), **NO agendes todavía**: deja "bookSlotId", "customBookDay", "customBookTime", "customBookTech", "bookingClientName", "bookingPhone" y "bookingAddress" vacíos "", y pide con amabilidad los datos que falten (en una lista breve) junto con la confirmación del horario. No digas que la cita ya está agendada ni confirmada hasta tener los 3 datos.
 - Solo cuando el cliente YA haya dado nombre, teléfono y dirección en la conversación Y confirmado un horario:
-  - Si coincide con un turno de la lista disponible, pon su ID exacto en "bookSlotId" (deja customBookDay vacío "").
-  - Si es un horario distinto que no está en los IDs disponibles, deja "bookSlotId" vacío "" y llena "customBookDay" ("hoy" o "manana"), "customBookTime" (ej. "16:00 – 18:00") y "customBookTech" (debe coincidir exactamente con el técnico nombrado en "paragraphs").
+  - Si coincide con un turno de hoy o mañana de la lista disponible (SOLO si la fecha acordada es exactamente ${todayLabel} o ${tomorrowLabel}), pon su ID exacto en "bookSlotId" (deja customBookDay y customBookDate vacíos "").
+  - Si es una FECHA FUTURA específica distinta a hoy y mañana (por ejemplo "4 de enero", "lunes 4", "5 de enero", etc.) o un horario que no está en los IDs disponibles: deja "bookSlotId" vacío "", pon "customBookDay" en "manana", llena "customBookDate" con la fecha exacta en formato "YYYY-MM-DD" (ej. "2027-01-04"), "customBookDateLabel" con etiqueta corta (ej. "Lun 4 Ene"), "customBookTime" (ej. "09:00 – 11:00") y "customBookTech" (debe coincidir exactamente con el técnico nombrado en "paragraphs"). NUNCA cambies una fecha acordada (como el 4 de enero) por hoy o mañana (1 de enero).
   - Llena obligatoriamente "bookingClientName", "bookingPhone" y "bookingAddress" con los datos exactos que dio el cliente.
 - REGLA DE COHERENCIA ESTRICTA: El técnico, la cuadrilla y el horario que menciones en "paragraphs" DEBEN coincidir SIEMPRE exactamente con "bookSlotId" (o "suggestedSlotId", o "customBookTech"/"customBookTime"). NUNCA digas "Jonnathan Marchan (2° Cuadrilla)" en el texto y devuelvas un ID de "Henry Marchan (1° Cuadrilla)". Si la zona es Caraballeda, Macuto o La Guaira (ciudad), asigna siempre 2° Cuadrilla (Jonnathan Marchan). Si la zona es Maiquetía, Carlos Soublette, Urimare o Catia La Mar, asigna siempre 1° Cuadrilla (Henry Marchan). Si es urgencia o inspección, asigna 3° Cuadrilla (Andrea Vega).
 - Si aún no se agenda pero recomiendas un turno de la lista, llena SIEMPRE "suggestedSlotId" con el ID exacto de ese turno.
@@ -235,6 +237,14 @@ ${userMessage}`;
               type: 'string',
               description: 'Técnico asignado si customBookDay no está vacío (ej. "Henry Marchan"); si no "".',
             },
+            customBookDate: {
+              type: 'string',
+              description: 'Fecha exacta en formato YYYY-MM-DD cuando el cliente acuerda una fecha específica distinta a hoy o mañana (ej. "2027-01-04"); si no "".',
+            },
+            customBookDateLabel: {
+              type: 'string',
+              description: 'Etiqueta corta de la fecha exacta (ej. "Lun 4 Ene"); si no "".',
+            },
             bookingClientName: {
               type: 'string',
               description: 'Nombre completo dado por el cliente en el chat al agendar; si no "".',
@@ -257,6 +267,8 @@ ${userMessage}`;
             'customBookDay',
             'customBookTime',
             'customBookTech',
+            'customBookDate',
+            'customBookDateLabel',
             'bookingClientName',
             'bookingPhone',
             'bookingAddress',
@@ -280,6 +292,8 @@ ${userMessage}`;
       customBookDay?: '' | 'hoy' | 'manana';
       customBookTime?: string;
       customBookTech?: string;
+      customBookDate?: string;
+      customBookDateLabel?: string;
       bookingClientName?: string;
       bookingPhone?: string;
       bookingAddress?: string;
@@ -448,6 +462,74 @@ ${userMessage}`;
       }
     }
 
+    const SPANISH_MONTHS: Record<string, number> = {
+      enero: 1, ene: 1, febrero: 2, feb: 2, marzo: 3, mar: 3, abril: 4, abr: 4,
+      mayo: 5, may: 5, junio: 6, jun: 6, julio: 7, jul: 7, agosto: 8, ago: 8,
+      septiembre: 9, setiembre: 9, sep: 9, octubre: 10, oct: 10,
+      noviembre: 11, nov: 11, diciembre: 12, dic: 12,
+    };
+    const SHORT_DOW = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+    const SHORT_MON = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+    const formatIsoShort = (iso: string): string => {
+      const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return '';
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return `${SHORT_DOW[d.getDay()]} ${d.getDate()} ${SHORT_MON[d.getMonth()]}`;
+    };
+
+    const detectSpanishDateIso = (text: string): string => {
+      const baseMatch = todayIso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const baseYear = baseMatch ? Number(baseMatch[1]) : new Date().getFullYear();
+      const baseMonth = baseMatch ? Number(baseMatch[2]) : new Date().getMonth() + 1;
+      const baseDay = baseMatch ? Number(baseMatch[3]) : new Date().getDate();
+
+      const named = text.match(
+        /\b(\d{1,2})\s+de\s+(enero|ene|febrero|feb|marzo|mar|abril|abr|mayo|may|junio|jun|julio|jul|agosto|ago|septiembre|setiembre|sep|octubre|oct|noviembre|nov|diciembre|dic)(?:\s+(?:de|del)\s+(\d{4}))?\b/i
+      );
+      if (named) {
+        const day = Number(named[1]);
+        const month = SPANISH_MONTHS[named[2].toLowerCase()];
+        if (day >= 1 && day <= 31 && month >= 1 && month <= 12) {
+          let year = named[3] ? Number(named[3]) : baseYear;
+          if (!named[3] && (month < baseMonth || (month === baseMonth && day < baseDay))) {
+            year += 1;
+          }
+          return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        }
+      }
+      return '';
+    };
+
+    const rawCustomDate =
+      typeof parsed.customBookDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.customBookDate.trim())
+        ? parsed.customBookDate.trim()
+        : '';
+    const detectedDateIso = rawCustomDate || detectSpanishDateIso(`${replyText} ${userMessage}`);
+    const isFutureSpecificDate =
+      Boolean(detectedDateIso) && detectedDateIso !== todayIso && detectedDateIso !== tomorrowIso;
+
+    let finalCustomBookDate = '';
+    let finalCustomBookDateLabel = '';
+
+    if (canBookNow && isFutureSpecificDate) {
+      bookSlotId = '';
+      customBookDay = 'manana';
+      finalCustomBookDate = detectedDateIso;
+      finalCustomBookDateLabel =
+        (typeof parsed.customBookDateLabel === 'string' && parsed.customBookDateLabel.trim()) ||
+        formatIsoShort(detectedDateIso);
+      if (!customBookTime) {
+        customBookTime = mentionedTime || '09:00 – 11:00';
+      }
+      if (!customBookTech) {
+        customBookTech = mentionedTech || 'Henry Marchan';
+      }
+    } else if (canBookNow && detectedDateIso && detectedDateIso === tomorrowIso && !bookSlotId) {
+      finalCustomBookDate = detectedDateIso;
+      finalCustomBookDateLabel = formatIsoShort(detectedDateIso);
+    }
+
     res.json({
       paragraphs,
       detectedService: typeof parsed.detectedService === 'string' && parsed.detectedService.trim()
@@ -461,6 +543,8 @@ ${userMessage}`;
       customBookDay: hasExistingBooking ? '' : customBookDay,
       customBookTime: !hasExistingBooking && customBookDay ? customBookTime : '',
       customBookTech: !hasExistingBooking && customBookDay ? customBookTech || mentionedTech : '',
+      customBookDate: !hasExistingBooking && customBookDay ? finalCustomBookDate : '',
+      customBookDateLabel: !hasExistingBooking && customBookDay ? finalCustomBookDateLabel : '',
       bookingClientName: canBookNow ? bookingClientName : '',
       bookingPhone: canBookNow ? bookingPhone : '',
       bookingAddress: canBookNow ? bookingAddress : '',

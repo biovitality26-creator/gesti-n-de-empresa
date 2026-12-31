@@ -8,6 +8,7 @@ import {
 } from '../data/initialData';
 import {
   ChatMessage,
+  ChatThread,
   ClimaFlowState,
   CrmLead,
   DayKey,
@@ -359,6 +360,8 @@ export function useClimaFlowStore() {
       clientNameOverride?: string;
       phoneOverride?: string;
       address?: string;
+      isoDate?: string;
+      dateLabelOverride?: string;
     }): ServiceOrder | null => {
       const current = stateRef.current;
       const chat = current.chats.find((c) => c.id === params.chatId);
@@ -391,6 +394,7 @@ export function useClimaFlowStore() {
       const tech = mappedCrew.tech;
       const crew = mappedCrew.crew;
 
+      const finalDateLabel = params.dateLabelOverride?.trim() || getDayLabel(params.day);
       const createdOrder: ServiceOrder = {
         id: orderId,
         client: finalClient,
@@ -399,15 +403,18 @@ export function useClimaFlowStore() {
         equipment: chat.equipment,
         service: serviceLabel,
         day: params.day,
-        dateLabel: getDayLabel(params.day),
+        dateLabel: finalDateLabel,
         time: params.time.trim() || '16:00 – 18:00',
         tech,
         crew,
         status: 'Pendiente',
         source: 'Agente IA',
         estimatedPrice,
-        notes: 'Agendado directamente desde conversación del Agente ClimaFlow (horario personalizado).',
+        notes: params.isoDate
+          ? `Agendado desde el Agente ClimaFlow para ${finalDateLabel}.`
+          : 'Agendado directamente desde conversación del Agente ClimaFlow (horario personalizado).',
         chatId: params.chatId,
+        isoDate: params.isoDate?.trim() || undefined,
       };
 
       const nextCosting: JobCostItem = {
@@ -571,6 +578,8 @@ export function useClimaFlowStore() {
       phone: string;
       address: string;
       equipment?: string;
+      isoDate?: string;
+      dateLabelOverride?: string;
     }): ServiceOrder => {
       const current = stateRef.current;
       const orderId = `OS-${current.nextOrderNumber}`;
@@ -590,6 +599,10 @@ export function useClimaFlowStore() {
           ? 0
           : 65;
 
+      const finalDay = slot ? slot.day : params.day;
+      const finalDateLabel = !slot && params.dateLabelOverride?.trim()
+        ? params.dateLabelOverride.trim()
+        : getDayLabel(finalDay);
       const createdOrder: ServiceOrder = {
         id: orderId,
         client: params.clientName.trim(),
@@ -597,15 +610,18 @@ export function useClimaFlowStore() {
         address: params.address.trim(),
         equipment: params.equipment?.trim() || 'Por confirmar en visita',
         service: serviceLabel,
-        day: slot ? slot.day : params.day,
-        dateLabel: getDayLabel(slot ? slot.day : params.day),
+        day: finalDay,
+        dateLabel: finalDateLabel,
         time: slot ? slot.time : params.time?.trim() || '09:00 – 11:00',
         tech: mappedCrew.tech,
         crew: mappedCrew.crew,
         status: 'Pendiente',
         source: 'Agente IA',
         estimatedPrice,
-        notes: 'Agendado por el cliente desde el enlace público / código QR.',
+        notes: !slot && params.isoDate
+          ? `Agendado por el cliente para ${finalDateLabel}.`
+          : 'Agendado por el cliente desde el enlace público / código QR.',
+        isoDate: !slot ? params.isoDate?.trim() || undefined : undefined,
       };
 
       const nextLead: CrmLead = {
@@ -656,6 +672,37 @@ export function useClimaFlowStore() {
     []
   );
 
+  const createNewChatThread = useCallback((): ChatThread => {
+    const id = `chat-${Date.now()}`;
+    const newChat: ChatThread = {
+      id,
+      shortName: 'Nuevo cliente',
+      client: 'Cliente por identificar',
+      channel: 'WhatsApp',
+      cardSummary: 'Conversación nueva · Esperando datos del cliente',
+      meta: 'Por confirmar · En línea',
+      bookClient: 'Cliente nuevo · Datos por confirmar',
+      service: 'Por definir',
+      equipment: 'Por confirmar en visita',
+      messages: [
+        {
+          id: `m-welcome-${Date.now()}`,
+          from: 'agent',
+          time: formatCurrentTime(),
+          paragraphs: [
+            '¡Hola! Soy el Agente Virtual de ClimaFlow. Atendemos en el Edo. La Guaira, desde Catia La Mar hasta Caraballeda.',
+            'Cuéntame qué equipo deseas revisar y para agendar tu visita indícame tu nombre completo, teléfono/WhatsApp y dirección exacta.',
+          ],
+        },
+      ],
+    };
+    setState((prev) => ({
+      ...prev,
+      chats: [newChat, ...prev.chats],
+    }));
+    return newChat;
+  }, []);
+
   const resetDemoData = useCallback(() => {
     setState(INITIAL_CLIMAFLOW_STATE);
     window.localStorage.removeItem(STORAGE_KEY);
@@ -664,6 +711,7 @@ export function useClimaFlowStore() {
   return {
     state,
     appendMessages,
+    createNewChatThread,
     bookAppointmentFromChat,
     bookCustomAppointmentFromChat,
     bookPublicAppointment,
