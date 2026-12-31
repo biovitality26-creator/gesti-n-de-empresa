@@ -15,15 +15,59 @@ import { AppViewMode, DayKey, ModuleId, UserRole } from './types';
 
 const SESSION_TOKEN_KEY = 'climaflow_auth_token';
 
-function readViewModeFromUrl(): AppViewMode {
-  const params = new URLSearchParams(window.location.search);
-  const raw = (params.get('vista') || params.get('modo') || params.get('acceso') || '')
+function normalizeToken(value: string): string {
+  return value
     .trim()
-    .toLowerCase();
-  if (raw === 'admin' || raw === 'administrador') return 'admin';
-  if (raw === 'cuadrillas' || raw === 'cuadrilla' || raw === 'tecnicos' || raw === 'tecnico') {
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/^\/+|\/+$/g, '');
+}
+
+function matchViewToken(raw: string): AppViewMode | null {
+  const token = normalizeToken(raw);
+  if (!token) return null;
+  if (
+    token === 'admin' ||
+    token === 'administrador' ||
+    token === 'administracion' ||
+    token === 'vista=admin'
+  ) {
+    return 'admin';
+  }
+  if (
+    token === 'cuadrillas' ||
+    token === 'cuadrilla' ||
+    token === 'tecnicos' ||
+    token === 'tecnico' ||
+    token === 'agenda' ||
+    token === 'despacho' ||
+    token === 'vista=cuadrillas' ||
+    token === 'vista=tecnicos' ||
+    token === 'vista=tecnico'
+  ) {
     return 'cuadrillas';
   }
+  if (token === 'cliente' || token === 'clientes' || token === 'vista=cliente') {
+    return 'cliente';
+  }
+  return null;
+}
+
+function readViewModeFromUrl(): AppViewMode {
+  const params = new URLSearchParams(window.location.search);
+  const queryValue =
+    params.get('vista') || params.get('modo') || params.get('acceso') || params.get('rol') || '';
+  const fromQuery = matchViewToken(queryValue);
+  if (fromQuery) return fromQuery;
+
+  const fromPath = matchViewToken(window.location.pathname);
+  if (fromPath) return fromPath;
+
+  const hashValue = window.location.hash.replace(/^#/, '');
+  const fromHash = matchViewToken(hashValue);
+  if (fromHash) return fromHash;
+
   return 'cliente';
 }
 
