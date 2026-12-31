@@ -48,7 +48,7 @@ export function AccessLinksView({ onNavigateView }: AccessLinksViewProps) {
     if (!qrDataUrl) return;
     const link = document.createElement('a');
     link.href = qrDataUrl;
-    link.download = 'climaflow-qr-clientes.png';
+    link.download = 'multiservicio-jm-qr-clientes.png';
     link.click();
   }
 
@@ -170,7 +170,7 @@ export function AccessLinksView({ onNavigateView }: AccessLinksViewProps) {
             {qrDataUrl ? (
               <img
                 src={qrDataUrl}
-                alt="Código QR para abrir el Agente de Citas de ClimaFlow"
+                alt="Código QR para abrir el Agente de Citas de Multiservicio y Soluciones JM"
                 className="w-56 h-56 block"
               />
             ) : (

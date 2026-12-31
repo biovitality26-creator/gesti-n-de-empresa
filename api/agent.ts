@@ -110,7 +110,7 @@ export default async function handler(req: VercelLikeRequest, res: VercelLikeRes
       .join('\n');
 
     const transcript = history
-      .map((m) => `${m.from === 'client' ? 'Cliente' : 'Agente ClimaFlow'} (${m.time}): ${m.paragraphs.join(' ')}`)
+      .map((m) => `${m.from === 'client' ? 'Cliente' : 'Agente Multiservicio y Soluciones JM'} (${m.time}): ${m.paragraphs.join(' ')}`)
       .join('\n');
 
     const faqsText = kb?.faqs?.length
@@ -138,7 +138,7 @@ export default async function handler(req: VercelLikeRequest, res: VercelLikeRes
       ? kb.warranties.map((w) => `- ${w.title} (${w.coverage}): ${w.conditions}`).join('\n')
       : `- Mantenimiento: 30 días. Reparaciones y repuestos: 90 días mano de obra / hasta 6 meses repuesto. Instalaciones: 12 meses.`;
 
-    const systemInstruction = `Eres el Agente Virtual de Atención y Citas de ClimaFlow, una empresa especializada en climatización HVAC (Split Inverter, Cassette, VRF, Ductos, Chillers).
+    const systemInstruction = `Eres el Agente Virtual de Atención y Citas de Multiservicio y Soluciones JM, una empresa especializada en climatización HVAC (Split Inverter, Cassette, VRF, Ductos, Chillers).
 Responde siempre en español claro, cordial, técnico pero fácil de entender, con tono de despacho profesional.
 
 Zona oficial de cobertura:
@@ -154,7 +154,7 @@ Fecha y hora local REAL del usuario:
 - Mañana: ${tomorrowLabel}${tomorrowIso ? ` (${tomorrowIso})` : ''}
 - Hora actual del usuario: ${localTimeStr || 'No especificada'} (${timezone})
 
-Base de conocimiento HVAC oficial de ClimaFlow:
+Base de conocimiento HVAC oficial de Multiservicio y Soluciones JM:
 ${faqsText}
 
 Precios por servicios:

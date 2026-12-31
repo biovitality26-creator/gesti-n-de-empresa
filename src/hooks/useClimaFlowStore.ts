@@ -274,7 +274,7 @@ export function useClimaFlowStore() {
         status: 'Pendiente',
         source: 'Agente IA',
         estimatedPrice,
-        notes: 'Agendado directamente desde conversación del Agente ClimaFlow.',
+        notes: 'Agendado directamente desde conversación del Agente Multiservicio y Soluciones JM.',
         chatId: params.chatId,
       };
 
@@ -411,8 +411,8 @@ export function useClimaFlowStore() {
         source: 'Agente IA',
         estimatedPrice,
         notes: params.isoDate
-          ? `Agendado desde el Agente ClimaFlow para ${finalDateLabel}.`
-          : 'Agendado directamente desde conversación del Agente ClimaFlow (horario personalizado).',
+          ? `Agendado desde el Agente Multiservicio y Soluciones JM para ${finalDateLabel}.`
+          : 'Agendado directamente desde conversación del Agente Multiservicio y Soluciones JM (horario personalizado).',
         chatId: params.chatId,
         isoDate: params.isoDate?.trim() || undefined,
       };
@@ -690,7 +690,7 @@ export function useClimaFlowStore() {
           from: 'agent',
           time: formatCurrentTime(),
           paragraphs: [
-            '¡Hola! Soy el Agente Virtual de ClimaFlow. Atendemos en el Edo. La Guaira, desde Catia La Mar hasta Caraballeda.',
+            '¡Hola! Soy el Agente Virtual de Multiservicio y Soluciones JM. Atendemos en el Edo. La Guaira, desde Catia La Mar hasta Caraballeda.',
             'Cuéntame qué equipo deseas revisar y para agendar tu visita indícame tu nombre completo, teléfono/WhatsApp y dirección exacta.',
           ],
         },

@@ -35,7 +35,7 @@ function createWelcomeMessage(): ChatMessage {
     from: 'agent',
     time: formatCurrentTime(),
     paragraphs: [
-      '¡Hola! Soy el Agente Virtual de ClimaFlow. Atendemos en el Edo. La Guaira, desde Catia La Mar hasta Caraballeda.',
+      '¡Hola! Soy el Agente Virtual de Multiservicio y Soluciones JM. Atendemos en el Edo. La Guaira, desde Catia La Mar hasta Caraballeda.',
       'Puedo responder dudas sobre precios, horarios, garantías o fallas de tu aire acondicionado, y agendar tu cita técnica. Para confirmar una visita solo necesitaré tu nombre completo, teléfono/WhatsApp y dirección exacta.',
     ],
   };
@@ -253,7 +253,7 @@ export function PublicAgentView({
             </div>
             <div className="flex flex-col">
               <span className="font-title text-title-md text-light-on-surface leading-tight">
-                ClimaFlow
+                Multiservicio y Soluciones JM
               </span>
               <span className="font-body text-body-sm text-light-on-surface-variant leading-tight">
                 Atención y Citas · Edo. La Guaira
@@ -322,7 +322,7 @@ export function PublicAgentView({
               <MaterialIcon name="smart_toy" className="text-headline-md text-light-primary shrink-0" />
               <div className="flex flex-col min-w-0">
                 <span className="font-title text-title-md text-light-on-surface truncate">
-                  Agente Virtual ClimaFlow
+                  Agente Virtual Multiservicio y Soluciones JM
                 </span>
                 <span className="font-body text-body-sm text-light-on-surface-variant truncate">
                   Catia La Mar · Maiquetía · La Guaira · Macuto · Caraballeda
@@ -367,7 +367,7 @@ export function PublicAgentView({
                 >
                   <span className="font-label text-label-sm text-light-primary flex items-center gap-1 tabular-nums">
                     <MaterialIcon name="smart_toy" className="text-body-sm" />
-                    Agente ClimaFlow · {message.time}
+                    Agente Multiservicio y Soluciones JM · {message.time}
                   </span>
                   {message.paragraphs.map((p, idx) => (
                     <p

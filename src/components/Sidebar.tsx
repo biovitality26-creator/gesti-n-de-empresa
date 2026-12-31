@@ -57,9 +57,9 @@ export function Sidebar({
           <div className="w-8 h-8 rounded-sm bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
             <MaterialIcon name="ac_unit" className="text-headline-md" />
           </div>
-          <div className="flex flex-col">
+          <div className="flex flex-col min-w-0">
             <span className="font-title text-title-md text-light-on-surface leading-tight">
-              ClimaFlow
+              Multiservicio y Soluciones JM
             </span>
             <span className="font-mono text-mono-sm text-light-on-surface-variant leading-tight">
               FSM · HVAC

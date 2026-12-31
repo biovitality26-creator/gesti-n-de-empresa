@@ -66,7 +66,7 @@ export function AccessGate({
           </div>
           <div className="flex flex-col">
             <span className="font-mono text-mono-sm text-light-primary">
-              CLIMAFLOW · {isAdmin ? 'ADMINISTRACIÓN' : 'CUADRILLAS'}
+              MULTISERVICIO Y SOLUCIONES JM · {isAdmin ? 'ADMINISTRACIÓN' : 'CUADRILLAS'}
             </span>
             <h1 className="font-headline text-headline-md text-light-on-surface">
               {isAdmin ? 'Acceso Administrador' : 'Acceso Técnicos de Cuadrilla'}

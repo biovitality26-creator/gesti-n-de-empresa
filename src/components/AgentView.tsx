@@ -540,7 +540,7 @@ export function AgentView({
                   <div className="flex items-center justify-between gap-gutter-sm">
                     <span className="font-label text-label-sm text-status-progress-fg flex items-center gap-1 tabular-nums">
                       <MaterialIcon name="smart_toy" className="text-body-sm" />
-                      Agente ClimaFlow · {message.time}
+                      Agente Multiservicio y Soluciones JM · {message.time}
                     </span>
                   </div>
                   {message.paragraphs.map((p, idx) => (

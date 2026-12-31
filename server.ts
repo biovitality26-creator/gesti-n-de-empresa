@@ -95,7 +95,7 @@ app.post('/api/agent', async (req, res) => {
       .join('\n');
 
     const transcript = history
-      .map((m) => `${m.from === 'client' ? 'Cliente' : 'Agente ClimaFlow'} (${m.time}): ${m.paragraphs.join(' ')}`)
+      .map((m) => `${m.from === 'client' ? 'Cliente' : 'Agente Multiservicio y Soluciones JM'} (${m.time}): ${m.paragraphs.join(' ')}`)
       .join('\n');
 
     const faqsText = kb?.faqs?.length
@@ -123,7 +123,7 @@ app.post('/api/agent', async (req, res) => {
       ? kb.warranties.map((w) => `- ${w.title} (${w.coverage}): ${w.conditions}`).join('\n')
       : `- Mantenimiento: 30 días. Reparaciones y repuestos: 90 días mano de obra / hasta 6 meses repuesto. Instalaciones: 12 meses.`;
 
-    const systemInstruction = `Eres el Agente Virtual de Atención y Citas de ClimaFlow, una empresa especializada en climatización HVAC (Split Inverter, Cassette, VRF, Ductos, Chillers).
+    const systemInstruction = `Eres el Agente Virtual de Atención y Citas de Multiservicio y Soluciones JM, una empresa especializada en climatización HVAC (Split Inverter, Cassette, VRF, Ductos, Chillers).
 Responde siempre en español claro, cordial, técnico pero fácil de entender, con tono de despacho profesional.
 
 Zona oficial de cobertura:
@@ -139,7 +139,7 @@ Fecha y hora local REAL del usuario:
 - Mañana: ${tomorrowLabel}${tomorrowIso ? ` (${tomorrowIso})` : ''}
 - Hora actual del usuario: ${localTimeStr || 'No especificada'} (${timezone})
 
-Base de conocimiento HVAC oficial de ClimaFlow:
+Base de conocimiento HVAC oficial de Multiservicio y Soluciones JM:
 ${faqsText}
 
 Precios por servicios:
@@ -696,11 +696,11 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`ClimaFlow server running at http://localhost:${PORT}`);
+    console.log(`Multiservicio y Soluciones JM server running at http://localhost:${PORT}`);
   });
 }
 
 startServer().catch((err) => {
-  console.error('Failed to start ClimaFlow server:', err);
+  console.error('Failed to start Multiservicio y Soluciones JM server:', err);
   process.exit(1);
 });
